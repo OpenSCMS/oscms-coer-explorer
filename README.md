@@ -60,6 +60,7 @@ sudo apt-get -qy install \
     cmake \
     cppcheck \
     curl \
+    gengetopt \
     git \
     gzip \
     valgrind \

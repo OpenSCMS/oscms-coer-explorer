@@ -149,13 +149,37 @@ endif()
 find_package(OpenSSL REQUIRED)
 message(STATUS "Found OpenSSL Version: ${OPENSSL_VERSION}")
 
+# Find gengetopt
+find_program(GENGETOPT gengetopt)
+
+if(GENGETOPT STREQUAL "GENGETOPT-NOTFOUND")
+  set(PARSE_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+else()
+  message(
+    STATUS
+      "gengetopt found, adding commands to generate parse_options.c and parse_options.h"
+  )
+  # Add a command to generate the parsers. Note that we copy the output back
+  # into the source tree so that they can be committed into git
+  add_custom_command(
+    OUTPUT parse_options.c parse_options.h
+    COMMAND
+      ${GENGETOPT} < ${PROJECT_SOURCE_DIR}/src/explorer.ggo
+      --set-version="${PROJECT_VERSION}"
+      --output-dir=${CMAKE_CURRENT_BINARY_DIR} && cp
+      ${CMAKE_CURRENT_BINARY_DIR}/parse_options.[ch]
+      ${CMAKE_CURRENT_SOURCE_DIR}/src
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/explorer.ggo)
+  set(PARSE_SRC_DIR ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
 # Build the common CODECS library
 add_subdirectory(oscms-codecs-bridge)
 
 # add source files
 file(GLOB sources "src/*.cpp" CMAKE_CONFIGURE_DEPENDS)
 
-add_executable(${PROJECT_NAME} ${sources})
+add_executable(${PROJECT_NAME} ${sources} ${PARSE_SRC_DIR}/parse_options.c)
 target_link_libraries(
   ${PROJECT_NAME} PUBLIC "$<LINK_LIBRARY:WHOLE_ARCHIVE,oscms_bridge_static>")
 target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENSSL_LIBRARIES})

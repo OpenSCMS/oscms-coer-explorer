@@ -1,0 +1,11 @@
+package "OscmsCoerExplorer"
+version "TBD"
+purpose "Development tool to explore COER-encoded files"
+
+# Define standard options to be passed to the generator
+#
+# In order to avoid it generating calls to exit() and abort() we need to specify no-handle- flags for error, help, and version
+
+args "--show-required  --default-optional --file-name=parse_options --func-name=options_parser --no-handle-error --long-help --no-handle-version --no-handle-help --unnamed-opts=FILE"
+
+option "loglevel" l "Minimum level of message to log" values="emergency","critical","error","warning","info","debug" enum default="info"

@@ -26,21 +26,44 @@
 #include "asn1c_utilities.h"
 
 #include "OctetBuffer.hpp"
+#include "parse_options.h"
 #include "utils.hpp"
 
 int main(int argc, char **argv)
 {
-    if (argc < 2)
+    gengetopt_args_info args_info;
+
+    if (options_parser(argc, argv, &args_info) != 0)
     {
-        std::cerr << "Usage: " << argv[0] << " <file>" << std::endl;
         return 1;
     }
+
+    if (args_info.help_given)
+    {
+        options_parser_print_help();
+        return 0;
+    }
+
+    if (args_info.version_given)
+    {
+        options_parser_print_version();
+        return 0;
+    }
+
+    if (args_info.inputs_num != 1)
+    {
+        options_parser_print_help();
+        std::cerr << std::endl << "Error: Exactly one input file is required" << std::endl;
+        return 1;
+    }
+
+    std::string input_file_name = args_info.inputs[0];
 
     // Limit logging from the library to Critical errors
     oscms_log_set_logger(nullptr, LOG_CRIT);
 
     std::vector<uint8_t> file_data;
-    if (read_binary_file(argv[1], file_data) < 0)
+    if (read_binary_file(input_file_name.c_str(), file_data) < 0)
     {
         return 1;
     }
@@ -51,7 +74,7 @@ int main(int argc, char **argv)
 
     if (rc == 0)
     {
-        std::cout << argv[1] << " appears to be an Ieee1609Dot2Data: Content type: ";
+        std::cout << input_file_name << " appears to be an Ieee1609Dot2Data: Content type: ";
         switch (content->content->present)
         {
             case Ieee1609Dot2Content_PR_unsecuredData:
@@ -88,7 +111,7 @@ int main(int argc, char **argv)
         rc = decode_and_check(octet_buffer.c_buffer(), &asn_DEF_ScmsPdu, reinterpret_cast<void **>(&scmspdu));
         if (rc == 0)
         {
-            std::cout << argv[1] << " appears to be an  SCMS PDU : Content type: ";
+            std::cout << input_file_name << " appears to be an  SCMS PDU : Content type: ";
             // asn_fprint(stderr, &asn_DEF_ScmsPdu, scmspdu);
 
             switch (scmspdu->content.present)
@@ -131,7 +154,7 @@ int main(int argc, char **argv)
                 octet_buffer.c_buffer(), &asn_DEF_Certificate, reinterpret_cast<void **>(&certificate));
             if (rc == 0)
             {
-                std::cout << argv[1] << " appears to be a Certificate: Type: ";
+                std::cout << input_file_name << " appears to be a Certificate: Type: ";
                 switch (certificate->type)
                 {
                     case CertificateType_explicit:
