@@ -135,7 +135,7 @@ if(RUN_CPPCHECK)
   else()
     message(STATUS "Found cppcheck: ${CPPCHECK}")
     set(CPPCHECK_OPTIONS
-        --language=c
+        --language=c++
         --inline-suppr
         --platform=unix64
         --enable=all
@@ -155,14 +155,20 @@ add_subdirectory(oscms-codecs-bridge)
 # add source files
 file(GLOB sources "src/*.cpp" CMAKE_CONFIGURE_DEPENDS)
 
-add_executable(oscms_coer_explorer ${sources})
+add_executable(${PROJECT_NAME} ${sources})
 target_link_libraries(
-  oscms_coer_explorer
-  PUBLIC "$<LINK_LIBRARY:WHOLE_ARCHIVE,oscms_bridge_static>")
-target_link_libraries(oscms_coer_explorer PRIVATE ${OPENSSL_LIBRARIES})
+  ${PROJECT_NAME} PUBLIC "$<LINK_LIBRARY:WHOLE_ARCHIVE,oscms_bridge_static>")
+target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENSSL_LIBRARIES})
+
+# NOTE: Pathological knowlegde of the internals of the CODECS library
+# implementation
+target_include_directories(
+  ${PROJECT_NAME}
+  PRIVATE "$<TARGET_PROPERTY:oscms_codecs_api,INCLUDE_DIRECTORIES>"
+          ${PROJECT_SOURCE_DIR}/oscms-codecs-bridge/codecs/asn1c/src)
 
 target_compile_options(
-  oscms_coer_explorer
+  ${PROJECT_NAME}
   PRIVATE -Wall
           -Wextra
           --pedantic
@@ -181,7 +187,7 @@ target_compile_options(
 
 include(GNUInstallDirs)
 
-install(TARGETS oscms_coer_explorer DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(RUN_CPPCHECK)
   message(STATUS "Adding cppcheck custom command")
@@ -189,7 +195,7 @@ if(RUN_CPPCHECK)
   # all the source files at once, and stops the build if there are errors
 
   add_custom_command(
-    TARGET oscms_coer_explorer
+    TARGET ${PROJECT_NAME}
     POST_BUILD
     COMMAND
       "${CPPCHECK}" ARGS "${CPPCHECK_OPTIONS}"
