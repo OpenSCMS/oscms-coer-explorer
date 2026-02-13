@@ -15,6 +15,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <iostream>
+#include <utility>
 
 #include "oscms_codecs_api/logging.h"
 #include "oscms_codecs_api/octet_buffer.h"
@@ -29,48 +30,114 @@
 #include "parse_options.h"
 #include "utils.hpp"
 
+enum CoerDataType
+{
+    COER_DATA_TYPE_1609DOT2DATA,
+    COER_DATA_TYPE_SCMS_PDU,
+    COER_DATA_TYPE_CERTIFICATE,
+    COER_DATA_TYPE_UNKNOWN,
+};
+
+struct CoerTypeInfo
+{
+    CoerDataType type; // cppcheck-suppress unusedStructMember
+    asn_TYPE_descriptor_t *asn_type;
+};
+
+using CoerTypeVector = std::vector<CoerTypeInfo>;
+
+static const CoerTypeVector known_types = {
+    {COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data},
+    {COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu},
+    {COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate},
+};
+
+int evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content, CoerTypeInfo &file_type)
+{
+    for (const auto &coer_info : known_types)
+    {
+        int rc =
+            decode_and_check(encoded_data.c_buffer(), coer_info.asn_type, reinterpret_cast<void **>(&decoded_content));
+
+        if (rc == 0)
+        {
+            file_type = coer_info;
+            return 0;
+        }
+    }
+
+    file_type       = {COER_DATA_TYPE_UNKNOWN, nullptr};
+    decoded_content = nullptr;
+    return -1;
+}
+
 int main(int argc, char **argv)
 {
     gengetopt_args_info args_info;
 
+    // Parse the command line. This will handle things like help, version, and errors.
     if (options_parser(argc, argv, &args_info) != 0)
     {
         return 1;
     }
 
-    if (args_info.help_given)
+    // Ensure they gave us a single file name
+    if (args_info.inputs_num < 1)
     {
         options_parser_print_help();
-        return 0;
-    }
-
-    if (args_info.version_given)
-    {
-        options_parser_print_version();
-        return 0;
-    }
-
-    if (args_info.inputs_num != 1)
-    {
-        options_parser_print_help();
-        std::cerr << std::endl << "Error: Exactly one input file is required" << std::endl;
+        std::cerr << std::endl << "Error: At least one input file is required" << std::endl;
         return 1;
     }
 
-    std::string input_file_name = args_info.inputs[0];
+    // Limit logging from the library to the one specified by the user (or the default)
+    oscms_log_set_logger(nullptr, args_info.loglevel_arg);
 
-    // Limit logging from the library to Critical errors
-    oscms_log_set_logger(nullptr, LOG_CRIT);
-
-    std::vector<uint8_t> file_data;
-    if (read_binary_file(input_file_name.c_str(), file_data) < 0)
+    for (size_t i = 0; i < args_info.inputs_num; i++)
     {
-        return 1;
-    }
-    OctetBuffer octet_buffer(file_data);
+        // Extract the file name and load it into memory
+        std::string input_file_name = args_info.inputs[i];
 
+        std::vector<uint8_t> file_data;
+        if (read_binary_file(input_file_name.c_str(), file_data) < 0)
+        {
+            std::cerr << "Could not read file: " << input_file_name << std::endl;
+            continue;
+        }
+
+        // Deal with  options to print out the file as hex
+
+        if (args_info.dump_given)
+        {
+            hexdump(std::cout, "Input file: " + input_file_name + "\n", file_data.data(), file_data.size());
+            continue;
+        }
+
+        OctetBuffer octet_buffer(file_data);
+
+        void *decoded_content  = nullptr;
+        CoerTypeInfo file_type = {};
+
+        int rc = evaluate_coer_data_type(octet_buffer, decoded_content, file_type);
+        if (rc != 0)
+        {
+            std::cerr << input_file_name << ": Unknown COER data type" << std::endl;
+            continue;
+        }
+
+        if (args_info.print_asn1c_given)
+        {
+            asn_fprint(stdout, file_type.asn_type, decoded_content);
+            ASN_STRUCT_FREE(*file_type.asn_type, decoded_content);
+            continue;
+        }
+
+        std::cout << "Input file: " << input_file_name << " appears to be a " << file_type.asn_type->name << std::endl;
+        ASN_STRUCT_FREE(*file_type.asn_type, decoded_content);
+    }
+
+#if 0
     Ieee1609Dot2Data_t *content = nullptr;
-    int rc = decode_and_check(octet_buffer.c_buffer(), &asn_DEF_Ieee1609Dot2Data, reinterpret_cast<void **>(&content));
+    rc = decode_and_check(octet_buffer.c_buffer(), &asn_DEF_Ieee1609Dot2Data, reinterpret_cast<void **>(&content));
 
     if (rc == 0)
     {
@@ -180,6 +247,7 @@ int main(int argc, char **argv)
 
     // hexdump(std::cout, "File", file_data.data(), file_data.size());
     // hexdump(std::cout, "OctetBuffer", octet_buffer.data(), octet_buffer.size());
+#endif
 
     return 0;
 }

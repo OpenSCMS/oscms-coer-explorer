@@ -27,7 +27,7 @@ void hexdump(std::ostream &out_stream, const std::string &heading, const void *d
     const unsigned char *buf = static_cast<const unsigned char *>(data);
     if (!heading.empty())
     {
-        out_stream << std::endl << "------------------------" << std::endl << heading << ":" << std::endl;
+        out_stream << std::endl << "------------------------" << std::endl << heading << std::endl;
     }
     if (len == 0 || !buf)
     {

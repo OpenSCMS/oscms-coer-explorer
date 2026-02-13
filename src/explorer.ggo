@@ -1,11 +1,17 @@
 package "OscmsCoerExplorer"
 version "TBD"
-purpose "Development tool to explore COER-encoded files"
+purpose "\nDevelopment tool to explore COER-encoded files"
 
 # Define standard options to be passed to the generator
-#
-# In order to avoid it generating calls to exit() and abort() we need to specify no-handle- flags for error, help, and version
 
-args "--show-required  --default-optional --file-name=parse_options --func-name=options_parser --no-handle-error --long-help --no-handle-version --no-handle-help --unnamed-opts=FILE"
+args "--show-required  --default-optional --file-name=parse_options --func-name=options_parser  --long-help  --unnamed-opts=FILE"
 
-option "loglevel" l "Minimum level of message to log" values="emergency","critical","error","warning","info","debug" enum default="info"
+# Note the order these values are declared is designed so that the generated enum matches the values
+# for syslg's LOG_XXXX constants.
+option "loglevel" l "Minimum level of message to log" typestr="level" values="emergency","alert", "critical","error","warning","notice", "info","debug" enum default="critical"
+
+# These options are mutually exclusive and all result in a quick exit
+defgroup "Dump options" groupdesc="\nMutually exclusive options which will quickly display information and then exit\n"
+groupoption "print-asn1c" p "Output a raw ASN1C printf of the decoded file" group="Dump options"
+groupoption "dump" d "Dump the file as hex" group="Dump options"
+
