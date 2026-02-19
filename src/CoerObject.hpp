@@ -108,10 +108,25 @@ class CoerObject
     }
 };
 
-class Coer1609Dot2Data : public CoerObject
+template <CoerDataType type, asn_TYPE_descriptor_t *asn_DEF_type, typename decoded_type>
+class CoerTypedObject : public CoerObject
 {
   private:
-    Ieee1609Dot2Data_t *ieee1609dot2data = nullptr;
+    decoded_type *actual_object = nullptr;
+
+  public:
+    explicit CoerTypedObject(void *arg_decoded_object)
+        : CoerObject(type, asn_DEF_type, arg_decoded_object),
+          actual_object(reinterpret_cast<decoded_type *>(arg_decoded_object))
+    {
+    }
+};
+
+template <CoerDataType type, asn_TYPE_descriptor_t *asn_DEF_type, typename decoded_type>
+class CoerTypedObjectWithSubObjects : public CoerObject
+{
+  private:
+    decoded_type *actual_object = nullptr;
 
   protected:
     bool has_subobjects() const override
@@ -120,100 +135,39 @@ class Coer1609Dot2Data : public CoerObject
     }
 
   public:
-    explicit Coer1609Dot2Data(void *decoded_object)
-        : CoerObject(COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data, decoded_object),
-          ieee1609dot2data(reinterpret_cast<Ieee1609Dot2Data_t *>(decoded_object))
+    explicit CoerTypedObjectWithSubObjects(void *arg_decoded_object)
+        : CoerObject(type, asn_DEF_type, arg_decoded_object),
+          actual_object(reinterpret_cast<decoded_type *>(arg_decoded_object))
     {
     }
 };
 
-class CoerScmsPdu : public CoerObject
-{
-  private:
-    ScmsPdu_t *scms_pdu = nullptr;
+using Coer1609Dot2Data =
+    CoerTypedObjectWithSubObjects<COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data, Ieee1609Dot2Data_t>;
 
-  protected:
-    bool has_subobjects() const override
-    {
-        return true;
-    }
+using CoerScmsPdu = CoerTypedObjectWithSubObjects<COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu, ScmsPdu_t>;
 
-  public:
-    explicit CoerScmsPdu(void *decoded_object)
-        : CoerObject(COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu, decoded_object),
-          scms_pdu(reinterpret_cast<ScmsPdu_t *>(decoded_object))
-    {
-    }
-};
+using CoerCertificate = CoerTypedObject<COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, Certificate_t>;
 
-class CoerCertificate : public CoerObject
-{
-  private:
-    Certificate_t *certificate = nullptr;
+using CoerDot2DataUnsecured = CoerTypedObject<
+    COER_DATA_TYPE_DOT2DATA_UNSECURED,
+    &asn_DEF_Ieee1609Dot2Data_Unsecured_216P0,
+    Ieee1609Dot2Data_Unsecured_216P0_t>;
 
-  public:
-    explicit CoerCertificate(void *decoded_object)
-        : CoerObject(COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, decoded_object),
-          certificate(reinterpret_cast<Certificate_t *>(decoded_object))
-    {
-    }
-};
+using CoerDot2DataEncrypted = CoerTypedObject<
+    COER_DATA_TYPE_DOT2DATA_ENCRYPTED_DATA,
+    &asn_DEF_Ieee1609Dot2Data_Encrypted_276P0,
+    Ieee1609Dot2Data_Encrypted_276P0_t>;
 
-class CoerDot2DataUnsecured : public CoerObject
-{
-  private:
-    Ieee1609Dot2Data_Unsecured_216P0_t *ieee1609dot2data_unsecured = nullptr;
+using CoerDot2DataSigned = CoerTypedObject<
+    COER_DATA_TYPE_DOT2DATA_SIGNED_DATA,
+    &asn_DEF_Ieee1609Dot2Data_Signed_228P0,
+    Ieee1609Dot2Data_Signed_228P0_t>;
 
-  public:
-    explicit CoerDot2DataUnsecured(void *decoded_object)
-        : CoerObject(COER_DATA_TYPE_DOT2DATA_UNSECURED, &asn_DEF_Ieee1609Dot2Data_Unsecured_216P0, decoded_object),
-          ieee1609dot2data_unsecured(reinterpret_cast<Ieee1609Dot2Data_Unsecured_216P0_t *>(decoded_object))
-    {
-    }
-};
-
-class CoerDot2DataEncrypted : public CoerObject
-{
-  private:
-    Ieee1609Dot2Data_Encrypted_276P0_t *ieee1609dot2data_encrypted = nullptr;
-
-  public:
-    explicit CoerDot2DataEncrypted(void *decoded_object)
-        : CoerObject(COER_DATA_TYPE_DOT2DATA_ENCRYPTED_DATA, &asn_DEF_Ieee1609Dot2Data_Encrypted_276P0, decoded_object),
-          ieee1609dot2data_encrypted(reinterpret_cast<Ieee1609Dot2Data_Encrypted_276P0_t *>(decoded_object))
-    {
-    }
-};
-
-class CoerDot2DataSigned : public CoerObject
-{
-  private:
-    Ieee1609Dot2Data_Signed_228P0_t *ieee1609dot2data_signed = nullptr;
-
-  public:
-    explicit CoerDot2DataSigned(void *decoded_object)
-        : CoerObject(COER_DATA_TYPE_DOT2DATA_SIGNED_DATA, &asn_DEF_Ieee1609Dot2Data_Signed_228P0, decoded_object),
-          ieee1609dot2data_signed(reinterpret_cast<Ieee1609Dot2Data_Signed_228P0_t *>(decoded_object))
-    {
-    }
-};
-
-class CoerDot2DataSignedCertRequest : public CoerObject
-{
-  private:
-    Ieee1609Dot2Data_SignedCertRequest_290P0_t *ieee1609dot2data_signed_cert_request = nullptr;
-
-  public:
-    explicit CoerDot2DataSignedCertRequest(void *decoded_object)
-        : CoerObject(
-              COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
-              &asn_DEF_Ieee1609Dot2Data_SignedCertRequest_290P0,
-              decoded_object),
-          ieee1609dot2data_signed_cert_request(
-              reinterpret_cast<Ieee1609Dot2Data_SignedCertRequest_290P0_t *>(decoded_object))
-    {
-    }
-};
+using CoerDot2DataSignedCertRequest = CoerTypedObject<
+    COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
+    &asn_DEF_Ieee1609Dot2Data_SignedCertRequest_290P0,
+    Ieee1609Dot2Data_SignedCertRequest_290P0_t>;
 
 using CoerObjectPtr = std::unique_ptr<CoerObject>;
 

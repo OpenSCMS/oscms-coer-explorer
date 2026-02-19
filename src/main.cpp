@@ -111,43 +111,6 @@ int main(int argc, char **argv)
     }
 
 #if 0
-    Ieee1609Dot2Data_t *content = nullptr;
-    rc = decode_and_check(octet_buffer.c_buffer(), &asn_DEF_Ieee1609Dot2Data, reinterpret_cast<void **>(&content));
-
-    if (rc == 0)
-    {
-        std::cout << input_file_name << " appears to be an Ieee1609Dot2Data: Content type: ";
-        switch (content->content->present)
-        {
-            case Ieee1609Dot2Content_PR_unsecuredData:
-                std::cout << "Unsecured Data" << std::endl;
-                break;
-
-            case Ieee1609Dot2Content_PR_signedData:
-                std::cout << "Signed Data" << std::endl;
-                break;
-
-            case Ieee1609Dot2Content_PR_encryptedData:
-                std::cout << "Encrypted Data" << std::endl;
-                break;
-
-            case Ieee1609Dot2Content_PR_signedCertificateRequest:
-                std::cout << "Signed Certificate Request" << std::endl;
-                break;
-
-            case Ieee1609Dot2Content_PR_signedX509CertificateRequest:
-                std::cout << "Signed X509 Certificate Request" << std::endl;
-                break;
-
-            default:
-                std::cout << "Unknown content type" << std::endl;
-                break;
-        }
-        // asn_fprint(stderr, &asn_DEF_Ieee1609Dot2Data, content);
-        ASN_STRUCT_FREE(asn_DEF_Ieee1609Dot2Data, content);
-        content = nullptr;
-    }
-    else
     {
         ScmsPdu_t *scmspdu = nullptr;
         rc = decode_and_check(octet_buffer.c_buffer(), &asn_DEF_ScmsPdu, reinterpret_cast<void **>(&scmspdu));
