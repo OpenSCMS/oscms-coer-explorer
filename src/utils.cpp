@@ -94,3 +94,15 @@ int read_binary_file(const char *filename, std::vector<uint8_t> &file_data)
     file.read(reinterpret_cast<char *>(file_data.data()), file_data.size());
     return 0;
 }
+
+int write_binary_file(const std::string &filename, const std::vector<uint8_t> &file_data)
+{
+    std::ofstream file(filename, std::ios::binary);
+    if (!file)
+    {
+        std::cerr << "Could not open output file: " << filename << std::endl;
+        return -1;
+    }
+    file.write(reinterpret_cast<const char *>(file_data.data()), file_data.size());
+    return 0;
+}

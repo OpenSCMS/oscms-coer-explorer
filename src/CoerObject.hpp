@@ -82,6 +82,16 @@ class CoerObject
         return false;
     }
 
+    virtual std::vector<std::string> subobjects_list() const
+    {
+        return std::vector<std::string>();
+    }
+
+    virtual std::vector<uint8_t> get_subobject(size_t index) const
+    {
+        return std::vector<uint8_t>();
+    }
+
   public:
     virtual ~CoerObject()
     {
@@ -134,6 +144,10 @@ class CoerTypedObjectWithSubObjects : public CoerObject
         return true;
     }
 
+    std::vector<std::string> subobjects_list() const override;
+
+    std::vector<uint8_t> get_subobject(size_t index) const override;
+
   public:
     explicit CoerTypedObjectWithSubObjects(void *arg_decoded_object)
         : CoerObject(type, asn_DEF_type, arg_decoded_object),
@@ -142,14 +156,14 @@ class CoerTypedObjectWithSubObjects : public CoerObject
     }
 };
 
-using Coer1609Dot2Data =
-    CoerTypedObjectWithSubObjects<COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data, Ieee1609Dot2Data_t>;
+// High level generic objects
 
-using CoerScmsPdu = CoerTypedObjectWithSubObjects<COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu, ScmsPdu_t>;
+using Coer1609Dot2Data = CoerTypedObject<COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data, Ieee1609Dot2Data_t>;
+using CoerScmsPdu      = CoerTypedObject<COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu, ScmsPdu_t>;
+using CoerCertificate  = CoerTypedObject<COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, Certificate_t>;
 
-using CoerCertificate = CoerTypedObject<COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, Certificate_t>;
-
-using CoerDot2DataUnsecured = CoerTypedObject<
+// Sub types doe Ieee1609Dot2Data
+using CoerDot2DataUnsecured = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_UNSECURED,
     &asn_DEF_Ieee1609Dot2Data_Unsecured_216P0,
     Ieee1609Dot2Data_Unsecured_216P0_t>;

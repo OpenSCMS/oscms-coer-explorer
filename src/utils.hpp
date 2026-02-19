@@ -27,4 +27,6 @@ void hexdump(std::ostream &out_stream, const std::string &heading, const void *d
 
 int read_binary_file(const char *filename, std::vector<uint8_t> &file_data);
 
+int write_binary_file(const std::string &filename, const std::vector<uint8_t> &file_data);
+
 #endif

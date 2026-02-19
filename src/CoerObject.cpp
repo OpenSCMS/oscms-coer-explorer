@@ -23,6 +23,7 @@
 #include "asn1c_utilities.h"
 
 #include "CoerObject.hpp"
+#include "utils.hpp"
 
 void CoerObject::print_formatted_asn(FILE *out) const
 {
@@ -55,10 +56,39 @@ static void print_help()
     std::cout << std::endl;
 }
 
+static void display_subobjects(const std::vector<std::string> &subobjects)
+{
+    std::cout << "Available sub-objects:" << std::endl;
+    for (size_t i = 0; i < subobjects.size(); i++)
+    {
+        std::cout << i + 1 << ":\t" << subobjects[i] << std::endl;
+    }
+}
+
+size_t select_subobject(const std::vector<std::string> &subobjects)
+{
+    size_t max_selection = subobjects.size();
+    size_t selection     = max_selection + 1;
+
+    display_subobjects(subobjects);
+
+    while (selection > max_selection)
+    {
+        std::cout << "Select a sub-object (1-" << max_selection << ", 0 to cancel): " << std::flush;
+        std::cin >> selection;
+        if (selection > max_selection)
+        {
+            std::cout << "Invalid selection" << std::endl;
+        }
+    }
+    return selection;
+}
+
 bool CoerObject::handle_user_requests(const std::string &prompt_start)
 {
     bool done                = false;
-    const std::string prompt = prompt_start + (prompt_start.empty() ? "" : ".") + get_type_name() + " (? for help): ";
+    const std::string prefix = prompt_start + (prompt_start.empty() ? "" : ".") + get_type_name();
+    const std::string prompt = prefix + " (? for help): ";
 
     while (!done)
     {
@@ -74,7 +104,7 @@ bool CoerObject::handle_user_requests(const std::string &prompt_start)
 
         if (it != user_prompts.end())
         {
-            std::cout << "you selected to " << it->second << std::endl;
+            // std::cout << "you selected to " << it->second << std::endl;
 
             switch (it->first)
             {
@@ -113,32 +143,90 @@ bool CoerObject::handle_user_requests(const std::string &prompt_start)
                     //     break;
 
                 case 'l':
+                {
                     if (!has_subobjects())
                     {
                         std::cout << "No sub-objects available" << std::endl;
                         break;
                     }
-                    // list_subobjects();
+                    display_subobjects(subobjects_list());
                     break;
+                }
 
                 case 'd':
+                {
                     if (!has_subobjects())
                     {
                         std::cout << "No sub-objects available" << std::endl;
                         break;
                     }
+
+                    auto selected = select_subobject(subobjects_list());
+                    if (selected == 0)
+                    {
+                        std::cout << "Cancelled" << std::endl;
+                        break;
+                    }
+                    auto subobject = get_subobject(selected - 1);
+                    if (subobject.empty())
+                    {
+                        std::cout << "Failed to get sub-object" << std::endl;
+                        break;
+                    }
+                    void *decoded          = nullptr;
+                    CoerTypeInfo file_type = {};
+
+                    auto coer_object = evaluate_coer_data_type(OctetBuffer(subobject), decoded, file_type);
+                    if (!coer_object)
+                    {
+                        std::cout << "Sub-object is an unknown COER data type" << std::endl;
+                        break;
+                    }
+
+                    while (!coer_object.get()->handle_user_requests(prefix))
+                    {
+                        // Null
+                    }
+
                     // decode_subobject();
                     break;
-
+                }
                 case 'w':
+                {
                     if (!has_subobjects())
                     {
                         std::cout << "No sub-objects available" << std::endl;
                         break;
+                    }
+
+                    auto selected = select_subobject(subobjects_list());
+                    if (selected == 0)
+                    {
+                        std::cout << "Cancelled" << std::endl;
+                        break;
+                    }
+                    auto subobject = get_subobject(selected - 1);
+                    if (subobject.empty())
+                    {
+                        std::cout << "Failed to get sub-object" << std::endl;
+                        break;
+                    }
+
+                    std::string filename;
+                    std::cout << "Enter filename: " << std::flush;
+                    std::cin >> filename;
+
+                    if (write_binary_file(filename, subobject) == 0)
+                    {
+                        std::cout << "Saved sub-object to " << filename << std::endl;
+                    }
+                    else
+                    {
+                        std::cout << "Failed to save sub-object to " << filename << std::endl;
                     }
                     // save_subobject();
                     break;
-
+                }
                 case 'q':
                 case 'Q':
                     done = true;
@@ -234,4 +322,22 @@ CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&de
     file_type       = {COER_DATA_TYPE_UNKNOWN, nullptr};
     decoded_content = nullptr;
     return CoerObjectPtr(nullptr);
+}
+
+template <> std::vector<std::string> CoerDot2DataUnsecured::subobjects_list() const
+{
+    return std::vector<std::string>{"Unsecured Data"};
+}
+
+template <> std::vector<uint8_t> CoerDot2DataUnsecured::get_subobject(size_t index) const
+{
+    if (index == 0)
+    {
+        const uint8_t *unsecured_data = actual_object->content->choice.unsecuredData.buf;
+        size_t unsecured_data_len     = actual_object->content->choice.unsecuredData.size;
+
+        return std::vector<uint8_t>(unsecured_data, unsecured_data + unsecured_data_len);
+    }
+
+    return std::vector<uint8_t>();
 }
