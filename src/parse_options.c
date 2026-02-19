@@ -27,7 +27,7 @@
 
 const char *gengetopt_args_info_purpose = "\nDevelopment tool to explore COER-encoded files";
 
-const char *gengetopt_args_info_usage = "Usage: OscmsCoerExplorer [-h|--help] [-V|--version] [-llevel|--loglevel=level]\n         [-p|--print-asn1c] [-d|--dump] [FILE]...";
+const char *gengetopt_args_info_usage = "Usage: OscmsCoerExplorer [-h|--help] [-V|--version] [-llevel|--loglevel=level]\n         [-p|--print-asn1c] [-d|--dump] [-i|--identify] [FILE]...";
 
 const char *gengetopt_args_info_versiontext = "";
 
@@ -37,9 +37,10 @@ const char *gengetopt_args_info_help[] = {
   "  -h, --help            Print help and exit",
   "  -V, --version         Print version and exit",
   "  -l, --loglevel=level  Minimum level of message to log  (possible\n                          values=\"emergency\", \"alert\", \"critical\",\n                          \"error\", \"warning\", \"notice\", \"info\",\n                          \"debug\" default=`critical')",
-  "\n Group: Dump options\n  \n  Mutually exclusive options which will quickly display information and then\n  exit\n",
+  "\n Group: Non-interactive Actions\n  \n  Mutually exclusive options which will quickly display information and then\n  exit\n",
   "  -p, --print-asn1c     Output a raw ASN1C printf of the decoded file",
   "  -d, --dump            Dump the file as hex",
+  "  -i, --identify        Simply identify the apparent type of object",
     0
 };
 
@@ -70,7 +71,8 @@ void clear_given (struct gengetopt_args_info *args_info)
   args_info->loglevel_given = 0 ;
   args_info->print_asn1c_given = 0 ;
   args_info->dump_given = 0 ;
-  args_info->Dump_options_group_counter = 0 ;
+  args_info->identify_given = 0 ;
+  args_info->Non_interactive_Actions_group_counter = 0 ;
 }
 
 static
@@ -92,6 +94,7 @@ void init_args_info(struct gengetopt_args_info *args_info)
   args_info->loglevel_help = gengetopt_args_info_help[2] ;
   args_info->print_asn1c_help = gengetopt_args_info_help[4] ;
   args_info->dump_help = gengetopt_args_info_help[5] ;
+  args_info->identify_help = gengetopt_args_info_help[6] ;
   
 }
 
@@ -271,6 +274,8 @@ options_parser_dump(FILE *outfile, struct gengetopt_args_info *args_info)
     write_into_file(outfile, "print-asn1c", 0, 0 );
   if (args_info->dump_given)
     write_into_file(outfile, "dump", 0, 0 );
+  if (args_info->identify_given)
+    write_into_file(outfile, "identify", 0, 0 );
   
 
   i = EXIT_SUCCESS;
@@ -319,15 +324,16 @@ gengetopt_strdup (const char *s)
 }
 
 static void
-reset_group_Dump_options(struct gengetopt_args_info *args_info)
+reset_group_Non_interactive_Actions(struct gengetopt_args_info *args_info)
 {
-  if (! args_info->Dump_options_group_counter)
+  if (! args_info->Non_interactive_Actions_group_counter)
     return;
   
   args_info->print_asn1c_given = 0 ;
   args_info->dump_given = 0 ;
+  args_info->identify_given = 0 ;
 
-  args_info->Dump_options_group_counter = 0;
+  args_info->Non_interactive_Actions_group_counter = 0;
 }
 
 int
@@ -536,10 +542,11 @@ options_parser_internal (
         { "loglevel",	1, NULL, 'l' },
         { "print-asn1c",	0, NULL, 'p' },
         { "dump",	0, NULL, 'd' },
+        { "identify",	0, NULL, 'i' },
         { 0,  0, 0, 0 }
       };
 
-      c = getopt_long (argc, argv, "hVl:pd", long_options, &option_index);
+      c = getopt_long (argc, argv, "hVl:pdi", long_options, &option_index);
 
       if (c == -1) break;	/* Exit from `while (1)' loop.  */
 
@@ -569,9 +576,9 @@ options_parser_internal (
           break;
         case 'p':	/* Output a raw ASN1C printf of the decoded file.  */
         
-          if (args_info->Dump_options_group_counter && override)
-            reset_group_Dump_options (args_info);
-          args_info->Dump_options_group_counter += 1;
+          if (args_info->Non_interactive_Actions_group_counter && override)
+            reset_group_Non_interactive_Actions (args_info);
+          args_info->Non_interactive_Actions_group_counter += 1;
         
           if (update_arg( 0 , 
                0 , &(args_info->print_asn1c_given),
@@ -584,15 +591,30 @@ options_parser_internal (
           break;
         case 'd':	/* Dump the file as hex.  */
         
-          if (args_info->Dump_options_group_counter && override)
-            reset_group_Dump_options (args_info);
-          args_info->Dump_options_group_counter += 1;
+          if (args_info->Non_interactive_Actions_group_counter && override)
+            reset_group_Non_interactive_Actions (args_info);
+          args_info->Non_interactive_Actions_group_counter += 1;
         
           if (update_arg( 0 , 
                0 , &(args_info->dump_given),
               &(local_args_info.dump_given), optarg, 0, 0, ARG_NO,
               check_ambiguity, override, 0, 0,
               "dump", 'd',
+              additional_error))
+            goto failure;
+        
+          break;
+        case 'i':	/* Simply identify the apparent type of object.  */
+        
+          if (args_info->Non_interactive_Actions_group_counter && override)
+            reset_group_Non_interactive_Actions (args_info);
+          args_info->Non_interactive_Actions_group_counter += 1;
+        
+          if (update_arg( 0 , 
+               0 , &(args_info->identify_given),
+              &(local_args_info.identify_given), optarg, 0, 0, ARG_NO,
+              check_ambiguity, override, 0, 0,
+              "identify", 'i',
               additional_error))
             goto failure;
         
@@ -609,9 +631,9 @@ options_parser_internal (
         } /* switch */
     } /* while */
 
-  if (args_info->Dump_options_group_counter > 1)
+  if (args_info->Non_interactive_Actions_group_counter > 1)
     {
-      fprintf (stderr, "%s: %d options of group Dump options were given. At most one is required%s.\n", argv[0], args_info->Dump_options_group_counter, (additional_error ? additional_error : ""));
+      fprintf (stderr, "%s: %d options of group Non-interactive Actions were given. At most one is required%s.\n", argv[0], args_info->Non_interactive_Actions_group_counter, (additional_error ? additional_error : ""));
       error_occurred = 1;
     }
   

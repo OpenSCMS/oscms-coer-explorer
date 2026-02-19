@@ -209,6 +209,20 @@ target_compile_options(
           -Wno-variadic-macros # Needed to compile the debug code
 )
 
+# These definitions prevent the compilation of code related to all the unwanted
+# encoding schemes.
+#
+# We need these, even though the bridge doesn't, as we reach deep into the stack
+# of the CODECS library and directly reference the ASN.1 types.
+#
+# This is not only a nice code-size reduction but is also required as we don't
+# generate any of the support code for them.
+target_compile_definitions(
+  ${PROJECT_NAME}
+  PRIVATE -DASN_DISABLE_APER_SUPPORT -DASN_DISABLE_BER_SUPPORT
+          -DASN_DISABLE_JER_SUPPORT -DASN_DISABLE_UPER_SUPPORT
+          -DASN_DISABLE_XER_SUPPORT)
+
 include(GNUInstallDirs)
 
 install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_BINDIR})

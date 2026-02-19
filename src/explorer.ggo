@@ -7,11 +7,12 @@ purpose "\nDevelopment tool to explore COER-encoded files"
 args "--show-required  --default-optional --file-name=parse_options --func-name=options_parser  --long-help  --unnamed-opts=FILE"
 
 # Note the order these values are declared is designed so that the generated enum matches the values
-# for syslg's LOG_XXXX constants.
+# for syslog's LOG_XXXX constants.
 option "loglevel" l "Minimum level of message to log" typestr="level" values="emergency","alert", "critical","error","warning","notice", "info","debug" enum default="critical"
 
 # These options are mutually exclusive and all result in a quick exit
-defgroup "Dump options" groupdesc="\nMutually exclusive options which will quickly display information and then exit\n"
-groupoption "print-asn1c" p "Output a raw ASN1C printf of the decoded file" group="Dump options"
-groupoption "dump" d "Dump the file as hex" group="Dump options"
+defgroup "Non-interactive Actions" groupdesc="\nMutually exclusive options which will quickly display information and then exit\n"
+groupoption "print-asn1c" p "Output a raw ASN1C printf of the decoded file" group="Non-interactive Actions"
+groupoption "dump" d "Dump the file as hex" group="Non-interactive Actions"
+groupoption "identify" i "Simply identify the apparent type of object" group="Non-interactive Actions"
 

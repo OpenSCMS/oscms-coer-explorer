@@ -46,16 +46,18 @@ struct gengetopt_args_info
   const char *loglevel_help; /**< @brief Minimum level of message to log help description.  */
   const char *print_asn1c_help; /**< @brief Output a raw ASN1C printf of the decoded file help description.  */
   const char *dump_help; /**< @brief Dump the file as hex help description.  */
+  const char *identify_help; /**< @brief Simply identify the apparent type of object help description.  */
   
   unsigned int help_given ;	/**< @brief Whether help was given.  */
   unsigned int version_given ;	/**< @brief Whether version was given.  */
   unsigned int loglevel_given ;	/**< @brief Whether loglevel was given.  */
   unsigned int print_asn1c_given ;	/**< @brief Whether print-asn1c was given.  */
   unsigned int dump_given ;	/**< @brief Whether dump was given.  */
+  unsigned int identify_given ;	/**< @brief Whether identify was given.  */
 
   char **inputs ; /**< @brief unnamed options (options without names) */
   unsigned inputs_num ; /**< @brief unnamed options number */
-  int Dump_options_group_counter; /**< @brief Counter for group Dump_options */
+  int Non_interactive_Actions_group_counter; /**< @brief Counter for group Non_interactive_Actions */
 } ;
 
 /** @brief The additional parameters to pass to parser functions */

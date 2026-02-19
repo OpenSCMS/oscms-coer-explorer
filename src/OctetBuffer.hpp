@@ -14,6 +14,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+#ifndef OCTET_BUFFER_HPP
+#define OCTET_BUFFER_HPP
+
 #include <string>
 #include <vector>
 
@@ -58,3 +61,5 @@ class OctetBuffer
     OscmsOctetBuffer *c_buffer();
     const OscmsOctetBuffer *c_buffer() const;
 };
+
+#endif

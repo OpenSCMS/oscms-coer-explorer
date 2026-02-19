@@ -19,6 +19,8 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
+#include <system_error>
 
 #include "utils.hpp"
 
@@ -76,12 +78,19 @@ int read_binary_file(const char *filename, std::vector<uint8_t> &file_data)
     std::ifstream file(filename, std::ios::binary);
     if (!file)
     {
-        fprintf(stderr, "Could not open test file: %s\n", filename);
+        std::cerr << "Could not open test file: " << filename << std::endl;
         return -1;
     }
 
-    file_data.resize(std::filesystem::file_size(filename));
+    std::error_code rc;
+    auto file_size = std::filesystem::file_size(filename, rc);
+    if (rc)
+    {
+        std::cerr << "Could not get file size for " << filename << ". Error: " << rc.message() << std::endl;
+        return -1;
+    }
+
+    file_data.resize(file_size);
     file.read(reinterpret_cast<char *>(file_data.data()), file_data.size());
-    file.close();
     return 0;
 }
