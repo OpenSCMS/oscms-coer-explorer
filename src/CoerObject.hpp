@@ -173,7 +173,7 @@ using CoerDot2DataEncrypted = CoerTypedObjectWithSubObjects<
     &asn_DEF_Ieee1609Dot2Data_Encrypted_276P0,
     Ieee1609Dot2Data_Encrypted_276P0_t>;
 
-using CoerDot2DataSigned = CoerTypedObject<
+using CoerDot2DataSigned = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_SIGNED_DATA,
     &asn_DEF_Ieee1609Dot2Data_Signed_228P0,
     Ieee1609Dot2Data_Signed_228P0_t>;

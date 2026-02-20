@@ -60,6 +60,12 @@ class OctetBuffer
     // Conversion functions to the underlying OscmsOctetBuffer
     OscmsOctetBuffer *c_buffer();
     const OscmsOctetBuffer *c_buffer() const;
+
+    // Conversion functions to std::vector
+    std::vector<uint8_t> to_vector() const
+    {
+        return std::vector<uint8_t>(octetBuffer.data, octetBuffer.data + octetBuffer.length);
+    }
 };
 
 #endif

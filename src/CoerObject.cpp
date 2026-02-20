@@ -363,3 +363,35 @@ template <> std::vector<uint8_t> CoerDot2DataEncrypted::get_subobject(size_t ind
 
     return std::vector<uint8_t>();
 }
+
+template <> std::vector<std::string> CoerDot2DataSigned::subobjects_list() const
+{
+    return std::vector<std::string>{"Signed Data Payload"};
+}
+
+template <> std::vector<uint8_t> CoerDot2DataSigned::get_subobject(size_t index) const
+{
+    if (index == 0)
+    {
+        // Payload is always an Ieee1609Dot2Data, but we have a decoded version so we need to re-encode it
+        // before returning the result.
+        const Ieee1609Dot2Data_t *payload = actual_object->content->choice.signedData->tbsData->payload->data;
+
+        if (payload == nullptr)
+        {
+            std::cout << "Payload is null" << std::endl;
+        }
+        else
+        {
+            OctetBuffer encoded_payload;
+            check_and_encode(payload, &asn_DEF_Ieee1609Dot2Data, encoded_payload.c_buffer());
+
+            return encoded_payload.to_vector();
+        }
+    }
+    else
+    {
+        std::cout << "Invalid index" << std::endl;
+    }
+    return std::vector<uint8_t>();
+}
