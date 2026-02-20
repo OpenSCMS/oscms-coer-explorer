@@ -288,6 +288,10 @@ CoerObjectPtr create_coer_object(const CoerTypeInfo &type_info, void *decoded_ob
             object = new CoerCertificate(decoded_object);
             break;
 
+        case COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST:
+            object = new CoerObjectSignedCertificateRequest(decoded_object);
+            break;
+
         default:
             break;
     }
@@ -303,6 +307,7 @@ static const CoerTypeVector known_types = {
     {COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data},
     {COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu},
     {COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate},
+    {COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST, &asn_DEF_SignedCertificateRequest},
 };
 
 CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content, CoerTypeInfo &file_type)
@@ -393,5 +398,23 @@ template <> std::vector<uint8_t> CoerDot2DataSigned::get_subobject(size_t index)
     {
         std::cout << "Invalid index" << std::endl;
     }
+    return std::vector<uint8_t>();
+}
+
+template <> std::vector<std::string> CoerDot2DataSignedCertRequest::subobjects_list() const
+{
+    return std::vector<std::string>{"Certificate Request"};
+}
+
+template <> std::vector<uint8_t> CoerDot2DataSignedCertRequest::get_subobject(size_t index) const
+{
+    if (index == 0)
+    {
+        const uint8_t *data = actual_object->content->choice.signedCertificateRequest.buf;
+        size_t data_len     = actual_object->content->choice.signedCertificateRequest.size;
+
+        return std::vector<uint8_t>(data, data + data_len);
+    }
+
     return std::vector<uint8_t>();
 }

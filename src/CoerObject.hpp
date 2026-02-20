@@ -26,6 +26,7 @@
 #include "oscms_asn1c_generated/Ieee1609Dot2Data-Unsecured.h"
 #include "oscms_asn1c_generated/Ieee1609Dot2Data.h"
 #include "oscms_asn1c_generated/ScmsPdu.h"
+#include "oscms_asn1c_generated/SignedCertificateRequest.h"
 #include "oscms_asn1c_generated/constr_TYPE.h"
 
 #include "OctetBuffer.hpp"
@@ -39,6 +40,7 @@ enum CoerDataType
     COER_DATA_TYPE_DOT2DATA_SIGNED_DATA,
     COER_DATA_TYPE_DOT2DATA_ENCRYPTED_DATA,
     COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
+    COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST, // Payload for COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST
     COER_DATA_TYPE_UNKNOWN,
 };
 
@@ -178,10 +180,16 @@ using CoerDot2DataSigned = CoerTypedObjectWithSubObjects<
     &asn_DEF_Ieee1609Dot2Data_Signed_228P0,
     Ieee1609Dot2Data_Signed_228P0_t>;
 
-using CoerDot2DataSignedCertRequest = CoerTypedObject<
+using CoerDot2DataSignedCertRequest = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
     &asn_DEF_Ieee1609Dot2Data_SignedCertRequest_290P0,
     Ieee1609Dot2Data_SignedCertRequest_290P0_t>;
+
+// Lower level objects
+using CoerObjectSignedCertificateRequest = CoerTypedObject<
+    COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST,
+    &asn_DEF_SignedCertificateRequest,
+    SignedCertificateRequest_t>;
 
 using CoerObjectPtr = std::unique_ptr<CoerObject>;
 
