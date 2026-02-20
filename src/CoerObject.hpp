@@ -168,7 +168,7 @@ using CoerDot2DataUnsecured = CoerTypedObjectWithSubObjects<
     &asn_DEF_Ieee1609Dot2Data_Unsecured_216P0,
     Ieee1609Dot2Data_Unsecured_216P0_t>;
 
-using CoerDot2DataEncrypted = CoerTypedObject<
+using CoerDot2DataEncrypted = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_ENCRYPTED_DATA,
     &asn_DEF_Ieee1609Dot2Data_Encrypted_276P0,
     Ieee1609Dot2Data_Encrypted_276P0_t>;

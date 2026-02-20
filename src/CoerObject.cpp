@@ -341,3 +341,25 @@ template <> std::vector<uint8_t> CoerDot2DataUnsecured::get_subobject(size_t ind
 
     return std::vector<uint8_t>();
 }
+
+template <> std::vector<std::string> CoerDot2DataEncrypted::subobjects_list() const
+{
+    return std::vector<std::string>{"Embedded Cypher text"};
+}
+
+template <> std::vector<uint8_t> CoerDot2DataEncrypted::get_subobject(size_t index) const
+{
+    if (index == 0)
+    {
+        const SymmetricCiphertext_t *ciphertext = &actual_object->content->choice.encryptedData.ciphertext;
+        const Opaque_t *encrypted_data_buf      = ciphertext->present == SymmetricCiphertext_PR_aes128ccm
+                                                      ? &ciphertext->choice.aes128ccm.ccmCiphertext
+                                                      : &ciphertext->choice.sm4Ccm.ccmCiphertext;
+        const uint8_t *encrypted_data           = encrypted_data_buf->buf;
+        size_t encrypted_data_len               = encrypted_data_buf->size;
+
+        return std::vector<uint8_t>(encrypted_data, encrypted_data + encrypted_data_len);
+    }
+
+    return std::vector<uint8_t>();
+}
