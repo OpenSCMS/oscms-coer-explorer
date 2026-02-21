@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <utility>
 
 #include "oscms_asn1c_generated/ScmsPdu.h"
@@ -68,19 +69,39 @@ static void display_subobjects(const std::vector<std::string> &subobjects)
 size_t select_subobject(const std::vector<std::string> &subobjects)
 {
     size_t max_selection = subobjects.size();
-    size_t selection     = max_selection + 1;
+    size_t selection     = 0;
+
+    if (max_selection == 0)
+    {
+        std::cout << "No sub-objects available" << std::endl;
+        return 0;
+    }
+
+    if (max_selection == 1)
+    {
+        std::cout << "Only one sub-object available, auto-selecting " << subobjects[0] << std::endl;
+        return 1;
+    }
 
     display_subobjects(subobjects);
 
-    while (selection > max_selection)
+    do
     {
         std::cout << "Select a sub-object (1-" << max_selection << ", 0 to cancel): " << std::flush;
-        std::cin >> selection;
+        while (!(std::cin >> selection))
+        {
+            std::cout << "Invalid selection" << std::endl;
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Select a sub-object (1-" << max_selection << ", 0 to cancel): " << std::flush;
+        }
+
         if (selection > max_selection)
         {
             std::cout << "Invalid selection" << std::endl;
         }
-    }
+    } while (selection > max_selection);
+
     return selection;
 }
 
