@@ -165,6 +165,9 @@ using CoerScmsPdu      = CoerTypedObject<COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsP
 using CoerCertificate  = CoerTypedObject<COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, Certificate_t>;
 
 // Sub types doe Ieee1609Dot2Data
+
+CoerObject *create_1609_Dot2Data(void *decoded_object);
+
 using CoerDot2DataUnsecured = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_UNSECURED,
     &asn_DEF_Ieee1609Dot2Data_Unsecured_216P0,
