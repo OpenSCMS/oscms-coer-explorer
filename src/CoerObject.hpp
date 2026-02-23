@@ -36,11 +36,26 @@ enum CoerDataType
     COER_DATA_TYPE_1609DOT2DATA,
     COER_DATA_TYPE_SCMS_PDU,
     COER_DATA_TYPE_CERTIFICATE,
+
     COER_DATA_TYPE_DOT2DATA_UNSECURED,
     COER_DATA_TYPE_DOT2DATA_SIGNED_DATA,
     COER_DATA_TYPE_DOT2DATA_ENCRYPTED_DATA,
     COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
     COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST, // Payload for COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST
+
+    COER_DATA_TYPE_SCMS_PDU_ACA_EE_PDU,
+    COER_DATA_TYPE_SCMS_PDU_ACA_LA_PDU,
+    COER_DATA_TYPE_SCMS_PDU_ACA_MA_PDU,
+    COER_DATA_TYPE_SCMS_PDU_ACA_RA_PDU,
+
+    COER_DATA_TYPE_SCMS_PDU_CERT_MGT_PDU,
+    COER_DATA_TYPE_SCMS_PDU_ECA_EE_PDU,
+    COER_DATA_TYPE_SCMS_PDU_EE_MA_PDU,
+    COER_DATA_TYPE_SCMS_PDU_EE_RA_PDU,
+    COER_DATA_TYPE_SCMS_PDU_LA_MA_PDU,
+    COER_DATA_TYPE_SCMS_PDU_LA_RA_PDU,
+    COER_DATA_TYPE_SCMS_PDU_MA_RA_PDU,
+
     COER_DATA_TYPE_UNKNOWN,
 };
 
@@ -164,7 +179,7 @@ using Coer1609Dot2Data = CoerTypedObject<COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_I
 using CoerScmsPdu      = CoerTypedObject<COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu, ScmsPdu_t>;
 using CoerCertificate  = CoerTypedObject<COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, Certificate_t>;
 
-// Sub types doe Ieee1609Dot2Data
+// Sub types for Ieee1609Dot2Data
 
 CoerObject *create_1609_Dot2Data(void *decoded_object);
 
@@ -187,6 +202,34 @@ using CoerDot2DataSignedCertRequest = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
     &asn_DEF_Ieee1609Dot2Data_SignedCertRequest_290P0,
     Ieee1609Dot2Data_SignedCertRequest_290P0_t>;
+
+// Subtypes for SCMS PDU
+
+CoerObject *create_ScmsPdu(void *decoded_object);
+
+using CoerScmsPduAcaEePdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_ACA_EE_PDU, &asn_DEF_AcaEeInterfacePdu, AcaEeInterfacePdu_t>;
+using CoerScmsPduAcaLaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_ACA_LA_PDU, &asn_DEF_AcaLaInterfacePdu, AcaLaInterfacePdu_t>;
+using CoerScmsPduAcaMaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_ACA_MA_PDU, &asn_DEF_AcaMaInterfacePdu, AcaMaInterfacePdu_t>;
+using CoerScmsPduAcaRaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_ACA_RA_PDU, &asn_DEF_AcaRaInterfacePdu, AcaRaInterfacePdu_t>;
+
+using CoerScmsPduCertMgtPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_CERT_MGT_PDU, &asn_DEF_CertManagementPdu, CertManagementPdu_t>;
+using CoerScmsPduEcaEePdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_ECA_EE_PDU, &asn_DEF_EcaEeInterfacePdu, EcaEeInterfacePdu_t>;
+using CoerScmsPduEeMaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_EE_MA_PDU, &asn_DEF_EeMaInterfacePdu, EeMaInterfacePdu_t>;
+using CoerScmsPduEeRaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_EE_RA_PDU, &asn_DEF_EeRaInterfacePdu, EeRaInterfacePdu_t>;
+using CoerScmsPduLaMaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_LA_MA_PDU, &asn_DEF_LaMaInterfacePdu, LaMaInterfacePdu_t>;
+using CoerScmsPduLaRaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_LA_RA_PDU, &asn_DEF_LaRaInterfacePdu, LaRaInterfacePdu_t>;
+using CoerScmsPduMaRaPdu =
+    CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_MA_RA_PDU, &asn_DEF_MaRaInterfacePdu, MaRaInterfacePdu_t>;
 
 // Lower level objects
 using CoerObjectSignedCertificateRequest = CoerTypedObject<

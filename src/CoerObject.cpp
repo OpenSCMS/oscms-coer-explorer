@@ -279,7 +279,7 @@ CoerObjectPtr create_coer_object(const CoerTypeInfo &type_info, void *decoded_ob
             break;
 
         case COER_DATA_TYPE_SCMS_PDU:
-            object = new CoerScmsPdu(decoded_object);
+            object = create_ScmsPdu(decoded_object);
             break;
 
         case COER_DATA_TYPE_CERTIFICATE:

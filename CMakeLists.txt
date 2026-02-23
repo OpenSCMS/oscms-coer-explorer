@@ -153,7 +153,7 @@ message(STATUS "Found OpenSSL Version: ${OPENSSL_VERSION}")
 find_program(GENGETOPT gengetopt)
 
 if(GENGETOPT STREQUAL "GENGETOPT-NOTFOUND")
-  set(PARSE_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+  set(PARSE_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
 else()
   message(
     STATUS
