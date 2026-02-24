@@ -52,6 +52,12 @@ enum CoerDataType
     COER_DATA_TYPE_SCMS_PDU_ACA_RA_PDU,
 
     COER_DATA_TYPE_SCMS_PDU_CERT_MGT_PDU,
+    COER_DATA_TYPE_CERT_MGT_CERTIFICATE_CHAIN,
+    COER_DATA_TYPE_CERT_MGT_COMPOSITE_CRL,
+    COER_DATA_TYPE_CERT_MGT_MULTI_SIGNED_CTL,
+    COER_DATA_TYPE_CERT_MGT_TBS_CTL_SIGNATURE,
+    COER_DATA_TYPE_CERT_MGT_INFO_STATUS,
+
     COER_DATA_TYPE_SCMS_PDU_ECA_EE_PDU,
     COER_DATA_TYPE_SCMS_PDU_EE_MA_PDU,
     COER_DATA_TYPE_SCMS_PDU_EE_RA_PDU,
@@ -233,6 +239,26 @@ using CoerScmsPduLaRaPdu =
     CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_LA_RA_PDU, &asn_DEF_LaRaInterfacePdu, LaRaInterfacePdu_t>;
 using CoerScmsPduMaRaPdu =
     CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_MA_RA_PDU, &asn_DEF_MaRaInterfacePdu, MaRaInterfacePdu_t>;
+
+// CertManagementPdu subtypes
+
+using CoerCertificateChain =
+    CoerTypedObject<COER_DATA_TYPE_CERT_MGT_CERTIFICATE_CHAIN, &asn_DEF_CertificateChain, CertificateChain_t>;
+
+using CoerCompositeCrl = CoerTypedObject<COER_DATA_TYPE_CERT_MGT_COMPOSITE_CRL, &asn_DEF_CompositeCrl, CompositeCrl_t>;
+
+using CoerMultiSignedCtl =
+    CoerTypedObject<COER_DATA_TYPE_CERT_MGT_MULTI_SIGNED_CTL, &asn_DEF_MultiSignedCtl, MultiSignedCtl_t>;
+
+using CoerTbsCtlSignature = CoerTypedObject<
+    COER_DATA_TYPE_CERT_MGT_TBS_CTL_SIGNATURE,
+    &asn_DEF_ToBeSignedCtlSignature,
+    ToBeSignedCtlSignature_t>;
+
+using CoerInfoStatus = CoerTypedObject<
+    COER_DATA_TYPE_CERT_MGT_INFO_STATUS,
+    &asn_DEF_CertificateManagementInfoStatus,
+    CertificateManagementInfoStatus_t>;
 
 // Lower level objects
 using CoerObjectSignedCertificateRequest = CoerTypedObject<
