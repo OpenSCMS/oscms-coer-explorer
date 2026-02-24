@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "oscms_asn1c_generated/Certificate.h"
+#include "oscms_asn1c_generated/CrlContents.h"
 #include "oscms_asn1c_generated/Ieee1609Dot2Data-Unsecured.h"
 #include "oscms_asn1c_generated/Ieee1609Dot2Data.h"
 #include "oscms_asn1c_generated/ScmsPdu.h"
@@ -42,6 +43,8 @@ enum CoerDataType
     COER_DATA_TYPE_DOT2DATA_ENCRYPTED_DATA,
     COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST,
     COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST, // Payload for COER_DATA_TYPE_DOT2DATA_SIGNED_CERT_REQUEST
+    COER_DATA_TYPE_SECURED_CRL,                // PAyload for a COER_DATA_TYPE_DOT2DATA_UNSECURED
+    COER_DATA_TYPE_CRL_CONTENTS,               // PAyload for a COER_DATA_TYPE_DOT2DATA_UNSECURED
 
     COER_DATA_TYPE_SCMS_PDU_ACA_EE_PDU,
     COER_DATA_TYPE_SCMS_PDU_ACA_LA_PDU,
@@ -236,6 +239,10 @@ using CoerObjectSignedCertificateRequest = CoerTypedObject<
     COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST,
     &asn_DEF_SignedCertificateRequest,
     SignedCertificateRequest_t>;
+
+using CoerSecuredCrl = CoerTypedObject<COER_DATA_TYPE_SECURED_CRL, &asn_DEF_SecuredCrl, SecuredCrl_t>;
+
+using CoerCrlContents = CoerTypedObject<COER_DATA_TYPE_CRL_CONTENTS, &asn_DEF_CrlContents, CrlContents_t>;
 
 using CoerObjectPtr = std::unique_ptr<CoerObject>;
 

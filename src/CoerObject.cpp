@@ -290,6 +290,14 @@ CoerObjectPtr create_coer_object(const CoerTypeInfo &type_info, void *decoded_ob
             object = new CoerObjectSignedCertificateRequest(decoded_object);
             break;
 
+        case COER_DATA_TYPE_SECURED_CRL:
+            object = new CoerSecuredCrl(decoded_object);
+            break;
+
+        case COER_DATA_TYPE_CRL_CONTENTS:
+            object = new CoerCrlContents(decoded_object);
+            break;
+
         default:
             break;
     }
@@ -306,6 +314,8 @@ static const CoerTypeVector known_types = {
     {COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu},
     {COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate},
     {COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST, &asn_DEF_SignedCertificateRequest},
+    {COER_DATA_TYPE_SECURED_CRL, &asn_DEF_SecuredCrl},
+    {COER_DATA_TYPE_CRL_CONTENTS, &asn_DEF_CrlContents},
 };
 
 CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content, CoerTypeInfo &file_type)
