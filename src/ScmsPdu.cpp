@@ -68,6 +68,48 @@ static CoerObject *create_cert_management_pdu(const ScmsPdu_t *scms_pdu)
     return new CoerScmsPduCertMgtPdu(subobject);
 }
 
+static CoerObject *create_ee_ra_pdu(const ScmsPdu_t *scms_pdu)
+{
+    void *subobject = nullptr;
+
+    if (scms_pdu->content.present != ScmsPdu__content_PR_ee_ra)
+    {
+        std::cerr << "Not an EE/RA PDU" << std::endl;
+        return nullptr;
+    }
+
+    const EeRaInterfacePdu_t *ee_ra_pdu = &scms_pdu->content.choice.ee_ra;
+
+    switch (ee_ra_pdu->present)
+    {
+        case EeRaInterfacePdu_PR_eeRaCertRequest:
+            asn_copy(&asn_DEF_EeRaCertRequest, &subobject, &ee_ra_pdu->choice.eeRaCertRequest);
+            return new CoerEeRaCertRequest(subobject);
+
+        case EeRaInterfacePdu_PR_raEeCertAck:
+            asn_copy(&asn_DEF_RaEeCertAck, &subobject, &ee_ra_pdu->choice.raEeCertAck);
+            return new CoerEeRaCertAck(subobject);
+
+        case EeRaInterfacePdu_PR_raEeCertInfo:
+            asn_copy(&asn_DEF_RaEeCertInfo, &subobject, &ee_ra_pdu->choice.raEeCertInfo);
+            return new CoerEeRaCertInfo(subobject);
+
+        case EeRaInterfacePdu_PR_eeRaDownloadRequest:
+            asn_copy(&asn_DEF_EeRaDownloadRequest, &subobject, &ee_ra_pdu->choice.eeRaDownloadRequest);
+            return new CoerEeRaDownloadRequest(subobject);
+
+        case EeRaInterfacePdu_PR_eeRaSuccessorEnrollmentCertRequest:
+            asn_copy(&asn_DEF_EeEcaCertRequestSpdu, &subobject, &ee_ra_pdu->choice.eeRaSuccessorEnrollmentCertRequest);
+            return new CoerEeRaSuccessorCertRequest(subobject);
+
+        default:
+            break;
+    }
+
+    asn_copy(&asn_DEF_EeRaInterfacePdu, &subobject, &scms_pdu->content.choice.ee_ra);
+    return new CoerScmsPduEeRaPdu(subobject);
+}
+
 CoerObject *create_ScmsPdu(void *decoded_object)
 {
     const ScmsPdu_t *scms_pdu = reinterpret_cast<ScmsPdu *>(decoded_object);
@@ -103,8 +145,7 @@ CoerObject *create_ScmsPdu(void *decoded_object)
             return new CoerScmsPduEeMaPdu(subobject);
 
         case ScmsPdu__content_PR_ee_ra:
-            asn_copy(&asn_DEF_EeRaInterfacePdu, &subobject, &scms_pdu->content.choice.ee_ra);
-            return new CoerScmsPduEeRaPdu(subobject);
+            return create_ee_ra_pdu(scms_pdu);
 
         case ScmsPdu__content_PR_la_ma:
             asn_copy(&asn_DEF_LaMaInterfacePdu, &subobject, &scms_pdu->content.choice.la_ma);

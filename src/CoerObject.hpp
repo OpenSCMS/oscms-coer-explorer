@@ -60,7 +60,14 @@ enum CoerDataType
 
     COER_DATA_TYPE_SCMS_PDU_ECA_EE_PDU,
     COER_DATA_TYPE_SCMS_PDU_EE_MA_PDU,
+
     COER_DATA_TYPE_SCMS_PDU_EE_RA_PDU,
+    COER_DATA_TYPE_EE_RA_PDU_CERT_REQUEST,
+    COER_DATA_TYPE_EE_RA_PDU_CERT_ACK,
+    COER_DATA_TYPE_EE_RA_PDU_CERT_INFO,
+    COER_DATA_TYPE_EE_RA_PDU_DOWNLOAD_REQUEST,
+    COER_DATA_TYPE_EE_RA_PDU_SUCCESSOR_CERT_REQUEST,
+
     COER_DATA_TYPE_SCMS_PDU_LA_MA_PDU,
     COER_DATA_TYPE_SCMS_PDU_LA_RA_PDU,
     COER_DATA_TYPE_SCMS_PDU_MA_RA_PDU,
@@ -259,6 +266,23 @@ using CoerInfoStatus = CoerTypedObject<
     COER_DATA_TYPE_CERT_MGT_INFO_STATUS,
     &asn_DEF_CertificateManagementInfoStatus,
     CertificateManagementInfoStatus_t>;
+
+// EEeRaInterfacePdu subtypes
+
+using CoerEeRaCertRequest =
+    CoerTypedObject<COER_DATA_TYPE_EE_RA_PDU_CERT_REQUEST, &asn_DEF_EeRaCertRequest, EeRaCertRequest_t>;
+
+using CoerEeRaCertAck = CoerTypedObject<COER_DATA_TYPE_EE_RA_PDU_CERT_ACK, &asn_DEF_RaEeCertAck, RaEeCertAck_t>;
+
+using CoerEeRaCertInfo = CoerTypedObject<COER_DATA_TYPE_EE_RA_PDU_CERT_INFO, &asn_DEF_RaEeCertInfo, RaEeCertInfo_t>;
+
+using CoerEeRaDownloadRequest =
+    CoerTypedObject<COER_DATA_TYPE_EE_RA_PDU_DOWNLOAD_REQUEST, &asn_DEF_EeRaDownloadRequest, EeRaDownloadRequest_t>;
+
+using CoerEeRaSuccessorCertRequest = CoerTypedObject<
+    COER_DATA_TYPE_EE_RA_PDU_SUCCESSOR_CERT_REQUEST,
+    &asn_DEF_EeEcaCertRequestSpdu,
+    EeEcaCertRequestSpdu_t>;
 
 // Lower level objects
 using CoerObjectSignedCertificateRequest = CoerTypedObject<
