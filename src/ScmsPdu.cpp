@@ -28,7 +28,7 @@
 
 // Factory methods for creating the relevant CoerDot2Data object for an SCMS PDU and subtypes
 
-static CoerObject *create_cert_management_pdu(const ScmsPdu_t *scms_pdu)
+static CoerObjectPtr create_cert_management_pdu(const ScmsPdu_t *scms_pdu)
 {
     void *subobject = nullptr;
 
@@ -43,32 +43,32 @@ static CoerObject *create_cert_management_pdu(const ScmsPdu_t *scms_pdu)
     {
         case CertManagementPdu_PR_certificateChain:
             asn_copy(&asn_DEF_CertificateChain, &subobject, &cert_pdu->choice.certificateChain);
-            return new CoerCertificateChain(subobject);
+            return CoerObjectPtr(new CoerCertificateChain(subobject));
 
         case CertManagementPdu_PR_compositeCrl:
             asn_copy(&asn_DEF_CompositeCrl, &subobject, &cert_pdu->choice.compositeCrl);
-            return new CoerCompositeCrl(subobject);
+            return CoerObjectPtr(new CoerCompositeCrl(subobject));
 
         case CertManagementPdu_PR_multiSignedCtl:
             asn_copy(&asn_DEF_MultiSignedCtl, &subobject, &cert_pdu->choice.multiSignedCtl);
-            return new CoerMultiSignedCtl(subobject);
+            return CoerObjectPtr(new CoerMultiSignedCtl(subobject));
 
         case CertManagementPdu_PR_tbsCtlSignature:
             asn_copy(&asn_DEF_ToBeSignedCtlSignature, &subobject, &cert_pdu->choice.tbsCtlSignature);
-            return new CoerTbsCtlSignature(subobject);
+            return CoerObjectPtr(new CoerTbsCtlSignature(subobject));
 
         case CertManagementPdu_PR_infoStatus:
             asn_copy(&asn_DEF_CertificateManagementInfoStatus, &subobject, &cert_pdu->choice.infoStatus);
-            return new CoerInfoStatus(subobject);
+            return CoerObjectPtr(new CoerInfoStatus(subobject));
 
         default:
             break;
     }
     asn_copy(&asn_DEF_CertManagementPdu, &subobject, &scms_pdu->content.choice.cert);
-    return new CoerScmsPduCertMgtPdu(subobject);
+    return CoerObjectPtr(new CoerScmsPduCertMgtPdu(subobject));
 }
 
-static CoerObject *create_ee_ra_pdu(const ScmsPdu_t *scms_pdu)
+static CoerObjectPtr create_ee_ra_pdu(const ScmsPdu_t *scms_pdu)
 {
     void *subobject = nullptr;
 
@@ -84,33 +84,33 @@ static CoerObject *create_ee_ra_pdu(const ScmsPdu_t *scms_pdu)
     {
         case EeRaInterfacePdu_PR_eeRaCertRequest:
             asn_copy(&asn_DEF_EeRaCertRequest, &subobject, &ee_ra_pdu->choice.eeRaCertRequest);
-            return new CoerEeRaCertRequest(subobject);
+            return CoerObjectPtr(new CoerEeRaCertRequest(subobject));
 
         case EeRaInterfacePdu_PR_raEeCertAck:
             asn_copy(&asn_DEF_RaEeCertAck, &subobject, &ee_ra_pdu->choice.raEeCertAck);
-            return new CoerEeRaCertAck(subobject);
+            return CoerObjectPtr(new CoerEeRaCertAck(subobject));
 
         case EeRaInterfacePdu_PR_raEeCertInfo:
             asn_copy(&asn_DEF_RaEeCertInfo, &subobject, &ee_ra_pdu->choice.raEeCertInfo);
-            return new CoerEeRaCertInfo(subobject);
+            return CoerObjectPtr(new CoerEeRaCertInfo(subobject));
 
         case EeRaInterfacePdu_PR_eeRaDownloadRequest:
             asn_copy(&asn_DEF_EeRaDownloadRequest, &subobject, &ee_ra_pdu->choice.eeRaDownloadRequest);
-            return new CoerEeRaDownloadRequest(subobject);
+            return CoerObjectPtr(new CoerEeRaDownloadRequest(subobject));
 
         case EeRaInterfacePdu_PR_eeRaSuccessorEnrollmentCertRequest:
             asn_copy(&asn_DEF_EeEcaCertRequestSpdu, &subobject, &ee_ra_pdu->choice.eeRaSuccessorEnrollmentCertRequest);
-            return new CoerEeRaSuccessorCertRequest(subobject);
+            return CoerObjectPtr(new CoerEeRaSuccessorCertRequest(subobject));
 
         default:
             break;
     }
 
     asn_copy(&asn_DEF_EeRaInterfacePdu, &subobject, &scms_pdu->content.choice.ee_ra);
-    return new CoerScmsPduEeRaPdu(subobject);
+    return CoerObjectPtr(new CoerScmsPduEeRaPdu(subobject));
 }
 
-CoerObject *create_ScmsPdu(void *decoded_object)
+CoerObjectPtr create_ScmsPdu(void *decoded_object)
 {
     const ScmsPdu_t *scms_pdu = reinterpret_cast<ScmsPdu *>(decoded_object);
     void *subobject           = nullptr;
@@ -119,48 +119,48 @@ CoerObject *create_ScmsPdu(void *decoded_object)
     {
         case ScmsPdu__content_PR_aca_ee:
             asn_copy(&asn_DEF_AcaEeInterfacePdu, &subobject, &scms_pdu->content.choice.aca_ee);
-            return new CoerScmsPduAcaEePdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduAcaEePdu(subobject));
 
         case ScmsPdu__content_PR_aca_la:
             asn_copy(&asn_DEF_AcaLaInterfacePdu, &subobject, &scms_pdu->content.choice.aca_la);
-            return new CoerScmsPduAcaLaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduAcaLaPdu(subobject));
 
         case ScmsPdu__content_PR_aca_ma:
             asn_copy(&asn_DEF_AcaMaInterfacePdu, &subobject, &scms_pdu->content.choice.aca_ma);
-            return new CoerScmsPduAcaMaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduAcaMaPdu(subobject));
 
         case ScmsPdu__content_PR_aca_ra:
             asn_copy(&asn_DEF_AcaRaInterfacePdu, &subobject, &scms_pdu->content.choice.aca_ra);
-            return new CoerScmsPduAcaRaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduAcaRaPdu(subobject));
 
         case ScmsPdu__content_PR_cert:
             return create_cert_management_pdu(scms_pdu);
 
         case ScmsPdu__content_PR_eca_ee:
             asn_copy(&asn_DEF_EcaEeInterfacePdu, &subobject, &scms_pdu->content.choice.eca_ee);
-            return new CoerScmsPduEcaEePdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduEcaEePdu(subobject));
 
         case ScmsPdu__content_PR_ee_ma:
             asn_copy(&asn_DEF_EeMaInterfacePdu, &subobject, &scms_pdu->content.choice.ee_ma);
-            return new CoerScmsPduEeMaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduEeMaPdu(subobject));
 
         case ScmsPdu__content_PR_ee_ra:
             return create_ee_ra_pdu(scms_pdu);
 
         case ScmsPdu__content_PR_la_ma:
             asn_copy(&asn_DEF_LaMaInterfacePdu, &subobject, &scms_pdu->content.choice.la_ma);
-            return new CoerScmsPduLaMaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduLaMaPdu(subobject));
 
         case ScmsPdu__content_PR_la_ra:
             asn_copy(&asn_DEF_LaRaInterfacePdu, &subobject, &scms_pdu->content.choice.la_ra);
-            return new CoerScmsPduLaRaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduLaRaPdu(subobject));
 
         case ScmsPdu__content_PR_ma_ra:
             asn_copy(&asn_DEF_MaRaInterfacePdu, &subobject, &scms_pdu->content.choice.ma_ra);
-            return new CoerScmsPduMaRaPdu(subobject);
+            return CoerObjectPtr(new CoerScmsPduMaRaPdu(subobject));
 
         default:
             break;
     }
-    return new CoerScmsPdu(decoded_object);
+    return CoerObjectPtr(new CoerScmsPdu(decoded_object));
 }

@@ -29,27 +29,27 @@
 // Sub types for the Ieee1609Dot2Data objects
 
 // Factory method for creating the relevant CoerDot2Data object for an Ieee1609Dot2Data
-CoerObject *create_1609_Dot2Data(void *decoded_object)
+CoerObjectPtr create_1609_Dot2Data(void *decoded_object)
 {
     const Ieee1609Dot2Data_t *ieee1609dot2data = reinterpret_cast<Ieee1609Dot2Data_t *>(decoded_object);
     switch (ieee1609dot2data->content->present)
     {
         case Ieee1609Dot2Content_PR_unsecuredData:
-            return new CoerDot2DataUnsecured(decoded_object);
+            return CoerObjectPtr(new CoerDot2DataUnsecured(decoded_object));
 
         case Ieee1609Dot2Content_PR_encryptedData:
-            return new CoerDot2DataEncrypted(decoded_object);
+            return CoerObjectPtr(new CoerDot2DataEncrypted(decoded_object));
 
         case Ieee1609Dot2Content_PR_signedData:
-            return new CoerDot2DataSigned(decoded_object);
+            return CoerObjectPtr(new CoerDot2DataSigned(decoded_object));
 
         case Ieee1609Dot2Content_PR_signedCertificateRequest:
-            return new CoerDot2DataSignedCertRequest(decoded_object);
+            return CoerObjectPtr(new CoerDot2DataSignedCertRequest(decoded_object));
 
         default:
             break;
     }
-    return new Coer1609Dot2Data(decoded_object);
+    return CoerObjectPtr(new Coer1609Dot2Data(decoded_object));
 }
 
 template <> std::vector<std::string> CoerDot2DataUnsecured::subobjects_list() const

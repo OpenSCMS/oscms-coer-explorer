@@ -26,6 +26,15 @@
 #include "CoerObject.hpp"
 #include "utils.hpp"
 
+struct CoerTypeInfo
+{
+    CoerDataType type; // cppcheck-suppress unusedStructMember
+    asn_TYPE_descriptor_t *asn_type;
+    CoerObjectPtr (*create_instance)(void *decoded_object);
+};
+
+using CoerTypeVector = std::vector<CoerTypeInfo>;
+
 void CoerObject::print_formatted_asn(FILE *out) const
 {
     if (decoded_object && asn_type)
@@ -194,10 +203,9 @@ bool CoerObject::handle_user_requests(const std::string &prompt_start)
                         std::cout << "Failed to get sub-object" << std::endl;
                         break;
                     }
-                    void *decoded          = nullptr;
-                    CoerTypeInfo file_type = {};
+                    void *decoded = nullptr;
 
-                    auto coer_object = evaluate_coer_data_type(OctetBuffer(subobject), decoded, file_type);
+                    auto coer_object = evaluate_coer_data_type(OctetBuffer(subobject), decoded);
                     if (!coer_object)
                     {
                         std::cout << "Sub-object is an unknown COER data type" << std::endl;
@@ -269,56 +277,20 @@ bool CoerObject::handle_user_requests(const std::string &prompt_start)
     return true;
 }
 
-CoerObjectPtr create_coer_object(const CoerTypeInfo &type_info, void *decoded_object)
-{
-    CoerObject *object = nullptr;
-    switch (type_info.type)
-    {
-        case COER_DATA_TYPE_1609DOT2DATA:
-            object = create_1609_Dot2Data(decoded_object);
-            break;
-
-        case COER_DATA_TYPE_SCMS_PDU:
-            object = create_ScmsPdu(decoded_object);
-            break;
-
-        case COER_DATA_TYPE_CERTIFICATE:
-            object = new CoerCertificate(decoded_object);
-            break;
-
-        case COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST:
-            object = new CoerObjectSignedCertificateRequest(decoded_object);
-            break;
-
-        case COER_DATA_TYPE_SECURED_CRL:
-            object = new CoerSecuredCrl(decoded_object);
-            break;
-
-        case COER_DATA_TYPE_CRL_CONTENTS:
-            object = new CoerCrlContents(decoded_object);
-            break;
-
-        default:
-            break;
-    }
-
-    return CoerObjectPtr(object);
-}
-
-// List of specifically known types. The order is important and should progress from more to less specialized.
-//
-// Thus, for example, an Ieee1609Dot2Data_Unsecured should appear before the general Ieee1609Dot2Data type.
+// List of specifically known types that might be passed in a file or returned as a subobject
 
 static const CoerTypeVector known_types = {
-    {COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data},
-    {COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu},
-    {COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate},
-    {COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST, &asn_DEF_SignedCertificateRequest},
-    {COER_DATA_TYPE_SECURED_CRL, &asn_DEF_SecuredCrl},
-    {COER_DATA_TYPE_CRL_CONTENTS, &asn_DEF_CrlContents},
+    {COER_DATA_TYPE_1609DOT2DATA, &asn_DEF_Ieee1609Dot2Data, &create_1609_Dot2Data},
+    {COER_DATA_TYPE_SCMS_PDU, &asn_DEF_ScmsPdu, &create_ScmsPdu},
+    {COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Certificate, &CoerCertificate::create_instance},
+    {COER_DATA_TYPE_SIGNED_CERTIFICATE_REQUEST,
+     &asn_DEF_SignedCertificateRequest,
+     &CoerObjectSignedCertificateRequest::create_instance},
+    {COER_DATA_TYPE_SECURED_CRL, &asn_DEF_SecuredCrl, &CoerSecuredCrl::create_instance},
+    {COER_DATA_TYPE_CRL_CONTENTS, &asn_DEF_CrlContents, &CoerCrlContents::create_instance},
 };
 
-CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content, CoerTypeInfo &file_type)
+CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content)
 {
     for (const auto &coer_info : known_types)
     {
@@ -327,12 +299,10 @@ CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&de
 
         if (rc == 0)
         {
-            file_type = coer_info;
-            return create_coer_object(coer_info, decoded_content);
+            return coer_info.create_instance(decoded_content);
         }
     }
 
-    file_type       = {COER_DATA_TYPE_UNKNOWN, nullptr};
     decoded_content = nullptr;
     return CoerObjectPtr(nullptr);
 }

@@ -75,14 +75,8 @@ enum CoerDataType
     COER_DATA_TYPE_UNKNOWN,
 };
 
-struct CoerTypeInfo
-{
-    CoerDataType type; // cppcheck-suppress unusedStructMember
-    asn_TYPE_descriptor_t *asn_type;
-};
-
-using CoerTypeVector = std::vector<CoerTypeInfo>;
-
+class CoerObject;
+using CoerObjectPtr = std::unique_ptr<CoerObject>;
 class CoerObject
 {
   protected:
@@ -163,6 +157,11 @@ class CoerTypedObject : public CoerObject
           actual_object(reinterpret_cast<decoded_type *>(arg_decoded_object))
     {
     }
+
+    static CoerObjectPtr create_instance(void *decoded_object)
+    {
+        return CoerObjectPtr(new CoerTypedObject<type, asn_DEF_type, decoded_type>(decoded_object));
+    }
 };
 
 template <CoerDataType type, asn_TYPE_descriptor_t *asn_DEF_type, typename decoded_type>
@@ -187,6 +186,11 @@ class CoerTypedObjectWithSubObjects : public CoerObject
           actual_object(reinterpret_cast<decoded_type *>(arg_decoded_object))
     {
     }
+
+    static CoerObjectPtr create_instance(void *decoded_object)
+    {
+        return CoerObjectPtr(new CoerTypedObjectWithSubObjects<type, asn_DEF_type, decoded_type>(decoded_object));
+    }
 };
 
 // High level generic objects
@@ -197,7 +201,7 @@ using CoerCertificate  = CoerTypedObject<COER_DATA_TYPE_CERTIFICATE, &asn_DEF_Ce
 
 // Sub types for Ieee1609Dot2Data
 
-CoerObject *create_1609_Dot2Data(void *decoded_object);
+CoerObjectPtr create_1609_Dot2Data(void *decoded_object);
 
 using CoerDot2DataUnsecured = CoerTypedObjectWithSubObjects<
     COER_DATA_TYPE_DOT2DATA_UNSECURED,
@@ -221,7 +225,7 @@ using CoerDot2DataSignedCertRequest = CoerTypedObjectWithSubObjects<
 
 // Subtypes for SCMS PDU
 
-CoerObject *create_ScmsPdu(void *decoded_object);
+CoerObjectPtr create_ScmsPdu(void *decoded_object);
 
 using CoerScmsPduAcaEePdu =
     CoerTypedObject<COER_DATA_TYPE_SCMS_PDU_ACA_EE_PDU, &asn_DEF_AcaEeInterfacePdu, AcaEeInterfacePdu_t>;
@@ -294,10 +298,5 @@ using CoerSecuredCrl = CoerTypedObject<COER_DATA_TYPE_SECURED_CRL, &asn_DEF_Secu
 
 using CoerCrlContents = CoerTypedObject<COER_DATA_TYPE_CRL_CONTENTS, &asn_DEF_CrlContents, CrlContents_t>;
 
-using CoerObjectPtr = std::unique_ptr<CoerObject>;
-
-// Factory method for creating CoerObject instances from a CoerTypeInfo object
-CoerObjectPtr create_coer_object(const CoerTypeInfo &type_info, void *decoded_object);
-
-CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content, CoerTypeInfo &file_type);
+CoerObjectPtr evaluate_coer_data_type(const OctetBuffer &encoded_data, void *&decoded_content);
 #endif // COER_OBJECT_HPP

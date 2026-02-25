@@ -77,10 +77,9 @@ int main(int argc, char **argv)
         }
 
         OctetBuffer octet_buffer(file_data);
-        void *decoded_content  = nullptr;
-        CoerTypeInfo file_type = {};
+        void *decoded_content = nullptr;
 
-        auto coer_object = evaluate_coer_data_type(octet_buffer, decoded_content, file_type);
+        auto coer_object = evaluate_coer_data_type(octet_buffer, decoded_content);
         if (!coer_object)
         {
             std::cout << input_file_name << " is an unknown COER data type" << std::endl;
