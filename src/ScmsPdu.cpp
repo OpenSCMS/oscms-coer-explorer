@@ -297,3 +297,67 @@ CoerObjectPtr create_ScmsPdu(void *decoded_object)
     }
     return CoerObjectPtr(new CoerScmsPdu(decoded_object));
 }
+
+template <> std::vector<std::string> CoerCompositeCrl::subobjects_list() const
+{
+    std::vector<std::string> subobjects = {"MultiSignedCtlSpdu Payload"};
+
+    if (actual_object->crl.list.count > 0)
+    {
+        size_t count = actual_object->crl.list.count;
+        for (size_t i = 0; i < count; i++)
+        {
+            subobjects.push_back("SecuredCrl " + std::to_string(i));
+        }
+    }
+    return subobjects;
+}
+
+template <> std::vector<uint8_t> CoerCompositeCrl::get_subobject(size_t index) const
+{
+    if (index == 0)
+    {
+        OCTET_STRING *octet_string = &actual_object->homeCtl.content->choice.unsecuredData;
+        return std::vector<uint8_t>(octet_string->buf, octet_string->buf + octet_string->size);
+    }
+    else if (actual_object->crl.list.count > 0)
+    {
+        if (index <= static_cast<size_t>(actual_object->crl.list.count))
+        {
+            OctetBuffer encoded_crl;
+            check_and_encode(actual_object->crl.list.array[index - 1], &asn_DEF_SecuredCrl, encoded_crl.c_buffer());
+            return encoded_crl.to_vector();
+        }
+    }
+
+    return std::vector<uint8_t>();
+}
+
+template <> std::vector<std::string> CoerMultiSignedCtl::subobjects_list() const
+{
+    std::vector<std::string> subobjects;
+    if (actual_object->signatures.list.count > 0)
+    {
+        size_t count = actual_object->signatures.list.count;
+        for (size_t i = 0; i < count; i++)
+        {
+            subobjects.push_back("CtlSignatureSpdu " + std::to_string(i));
+        }
+    }
+    return subobjects;
+}
+
+template <> std::vector<uint8_t> CoerMultiSignedCtl::get_subobject(size_t index) const
+{
+    if (actual_object->signatures.list.count > 0)
+    {
+        if (index < static_cast<size_t>(actual_object->signatures.list.count))
+        {
+            OctetBuffer encoded_signature;
+            check_and_encode(
+                actual_object->signatures.list.array[index], &asn_DEF_CtlSignatureSpdu, encoded_signature.c_buffer());
+            return encoded_signature.to_vector();
+        }
+    }
+    return std::vector<uint8_t>();
+}

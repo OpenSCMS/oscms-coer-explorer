@@ -256,10 +256,11 @@ using CoerScmsPduMaRaPdu =
 using CoerCertificateChain =
     CoerTypedObject<COER_DATA_TYPE_CERT_MGT_CERTIFICATE_CHAIN, &asn_DEF_CertificateChain, CertificateChain_t>;
 
-using CoerCompositeCrl = CoerTypedObject<COER_DATA_TYPE_CERT_MGT_COMPOSITE_CRL, &asn_DEF_CompositeCrl, CompositeCrl_t>;
+using CoerCompositeCrl =
+    CoerTypedObjectWithSubObjects<COER_DATA_TYPE_CERT_MGT_COMPOSITE_CRL, &asn_DEF_CompositeCrl, CompositeCrl_t>;
 
 using CoerMultiSignedCtl =
-    CoerTypedObject<COER_DATA_TYPE_CERT_MGT_MULTI_SIGNED_CTL, &asn_DEF_MultiSignedCtl, MultiSignedCtl_t>;
+    CoerTypedObjectWithSubObjects<COER_DATA_TYPE_CERT_MGT_MULTI_SIGNED_CTL, &asn_DEF_MultiSignedCtl, MultiSignedCtl_t>;
 
 using CoerTbsCtlSignature = CoerTypedObject<
     COER_DATA_TYPE_CERT_MGT_TBS_CTL_SIGNATURE,
