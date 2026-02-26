@@ -253,8 +253,10 @@ using CoerScmsPduMaRaPdu =
 
 // CertManagementPdu subtypes
 
-using CoerCertificateChain =
-    CoerTypedObject<COER_DATA_TYPE_CERT_MGT_CERTIFICATE_CHAIN, &asn_DEF_CertificateChain, CertificateChain_t>;
+using CoerCertificateChain = CoerTypedObjectWithSubObjects<
+    COER_DATA_TYPE_CERT_MGT_CERTIFICATE_CHAIN,
+    &asn_DEF_CertificateChain,
+    CertificateChain_t>;
 
 using CoerCompositeCrl =
     CoerTypedObjectWithSubObjects<COER_DATA_TYPE_CERT_MGT_COMPOSITE_CRL, &asn_DEF_CompositeCrl, CompositeCrl_t>;

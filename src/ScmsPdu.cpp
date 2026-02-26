@@ -361,3 +361,18 @@ template <> std::vector<uint8_t> CoerMultiSignedCtl::get_subobject(size_t index)
     }
     return std::vector<uint8_t>();
 }
+
+template <> std::vector<std::string> CoerCertificateChain::subobjects_list() const
+{
+    return std::vector<std::string>{"MultiSignedCtlSpdu Payload"};
+}
+
+template <> std::vector<uint8_t> CoerCertificateChain::get_subobject(size_t index) const
+{
+    if (index == 0)
+    {
+        OCTET_STRING *octet_string = &actual_object->homeCtl.content->choice.unsecuredData;
+        return std::vector<uint8_t>(octet_string->buf, octet_string->buf + octet_string->size);
+    }
+    return std::vector<uint8_t>();
+}
