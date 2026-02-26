@@ -37,6 +37,7 @@ A typical usage is to capture an exchange in Wireshark, extract the encoded SPDU
 - [Usage](#usage)
   - [Non-interactive Mode](#non-interactive-mode)
   - [Interactive Mode](#interactive-mode)
+  - [Encrypted SPDUs](#encrypted-spdus)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -274,6 +275,61 @@ w:      Save sub-object to file as binary
 - `w` allows to to extract the sub-object in binary, COER-encoded, form and save it to a file.
 
 If you are 10 levels deep and want to quit, either keep entering `q` until you exit ... or just hit <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+
+### Encrypted SPDUs
+
+If you find your self looking at an Ieee1609Dot2Data-Encrypted, all is not lost. The `d` command will offer you two sub-objects:
+
+```bash
+$ ./OscmsCoerExplorer ../test-data/EeRaDownloadRequestSpdu.dat
+File ../test-data/EeRaDownloadRequestSpdu.dat appears to be a Ieee1609Dot2Data-Encrypted
+Ieee1609Dot2Data-Encrypted (? for help): d
+Available sub-objects:
+1:      Raw Embedded Cypher text
+2:      Decrypted Payload (need to provide key and certificate)
+Select a sub-object (1-2, 0 to cancel):
+```
+
+Selecting the second object will then prompt you for two files:
+
+- The appropriate private key
+- The COER encoded 1609.2 Certificate for the receiver (usually the server)
+
+it will then proceed to try and decrypt the payload. If it succeeds, it will then decode the payload and descend into it.
+
+For testing purposes, the `test-data/certs` directory contains the keys and certificates used during the session from which the test data was captured. Thus, the above file can be analyzed as follows:
+
+```bash
+$ ./OscmsCoerExplorer ../test-data/EeRaDownloadRequestSpdu.dat
+File ../test-data/EeRaDownloadRequestSpdu.dat appears to be a Ieee1609Dot2Data-Encrypted
+Ieee1609Dot2Data-Encrypted (? for help): d
+Available sub-objects:
+1:      Raw Embedded Cypher text
+2:      Decrypted Payload (need to provide key and certificate)
+Select a sub-object (1-2, 0 to cancel): 2
+Enter the private key file name: raEncPrivateKey.dat
+Enter the certificate file name: raCertificate.dat
+Ieee1609Dot2Data-Encrypted.Ieee1609Dot2Data-Signed (? for help): l
+Available sub-objects:
+1:      Signed Data Payload
+Ieee1609Dot2Data-Encrypted.Ieee1609Dot2Data-Signed (? for help): d
+Only one sub-object available, auto-selecting Signed Data Payload
+Ieee1609Dot2Data-Encrypted.Ieee1609Dot2Data-Signed.Ieee1609Dot2Data-Unsecured (? for help): d
+Only one sub-object available, auto-selecting Unsecured Data
+Ieee1609Dot2Data-Encrypted.Ieee1609Dot2Data-Signed.Ieee1609Dot2Data-Unsecured.EeRaDownloadRequest (? for help): d
+No sub-objects available
+Ieee1609Dot2Data-Encrypted.Ieee1609Dot2Data-Signed.Ieee1609Dot2Data-Unsecured.EeRaDownloadRequest (? for help): p
+EeRaDownloadRequest ::= {
+    generationTime: 689891085
+    filename: 4068FB4412F8B0F2.zip
+}
+```
+
+Which shows a complete descent through the file to the most atomic structure, and nicely demonstrates just how deeply nested these SPDU's are. In this case, an `EeRaDownloadRequestSpdu` is actually an
+
+`Encrypted(Signed(Unsecured(EeRaDownloadRequest)))`
+
+with 4 rounds of encoding needed to produce the final SPDU.
 
 ## Contributing
 

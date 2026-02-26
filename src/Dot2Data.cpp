@@ -21,6 +21,11 @@
 
 #include "oscms_asn1c_generated/ScmsPdu.h"
 
+#include "oscms_codecs_api/dot2_data_encrypted.h"
+#include "oscms_codecs_api/oscms_certificate.h"
+
+#include "encrypt_data.h"
+
 #include "asn1c_utilities.h"
 
 #include "CoerObject.hpp"
@@ -52,6 +57,76 @@ CoerObjectPtr create_1609_Dot2Data(void *decoded_object)
     return CoerObjectPtr(new Coer1609Dot2Data(decoded_object));
 }
 
+static OctetBuffer decrypt_payload(const Ieee1609Dot2Data_Encrypted_276P0_t *encrypted_data)
+{
+    OctetBuffer decrypted_payload;
+    std::string private_key_file_name;
+    std::string certificate_file_name;
+
+    std::vector<uint8_t> private_key_vector;
+    std::vector<uint8_t> certificate_vector;
+
+    std::cout << "Enter the private key file name: " << std::flush;
+    std::cin >> private_key_file_name;
+
+    if (read_binary_file(private_key_file_name.c_str(), private_key_vector) != 0)
+    {
+        std::cerr << "Could not read private key file: " << private_key_file_name << std::endl;
+        return decrypted_payload;
+    }
+
+    std::cout << "Enter the certificate file name: " << std::flush;
+    std::cin >> certificate_file_name;
+    if (read_binary_file(certificate_file_name.c_str(), certificate_vector) != 0)
+    {
+        std::cerr << "Could not read certificate file: " << certificate_file_name << std::endl;
+        return decrypted_payload;
+    }
+
+    OctetBuffer private_key(private_key_vector);
+    OctetBuffer raw_certificate(certificate_vector);
+
+    OscmsCertificate certificate = {};
+    if (oscms_decode_certificate(raw_certificate.c_buffer(), &certificate) != 0)
+    {
+        std::cerr << "Could not decode certificate" << std::endl;
+        return decrypted_payload;
+    }
+
+    // Now do a shuffle to convert the codec's decoded oject to an Oscms object
+    OctetBuffer encoded_object;
+    if (check_and_encode(encrypted_data, &asn_DEF_Ieee1609Dot2Data_Encrypted_276P0, encoded_object.c_buffer()) != 0)
+    {
+        oscms_empty_certificate(&certificate);
+        std::cerr << "Could not encode object" << std::endl;
+        return decrypted_payload;
+    }
+
+    OscmsDot2DataEncrypted dot2_data_encrypted = {};
+    if (oscms_decode_dot2_data_encrypted(
+            encoded_object.c_buffer(), OSCMS_DOT2_DATA_ENCRYPTED_TYPE_UNKNOWN, &dot2_data_encrypted) != 0)
+    {
+        oscms_empty_certificate(&certificate);
+        std::cerr << "Could not decode object" << std::endl;
+        return decrypted_payload;
+    }
+
+    // Finally we can decrypt it
+    if (decrypt_dot2_data_encrypted(
+            &dot2_data_encrypted, private_key.c_buffer(), &certificate, decrypted_payload.c_buffer()) != 0)
+    {
+        oscms_empty_certificate(&certificate);
+        oscms_empty_octet_buffer(decrypted_payload.c_buffer());
+        oscms_empty_dot2_data_encrypted(&dot2_data_encrypted);
+        std::cerr << "Could not decrypt object" << std::endl;
+        return decrypted_payload;
+    }
+
+    oscms_empty_certificate(&certificate);
+    oscms_empty_dot2_data_encrypted(&dot2_data_encrypted);
+    return decrypted_payload;
+};
+
 template <> std::vector<std::string> CoerDot2DataUnsecured::subobjects_list() const
 {
     return std::vector<std::string>{"Unsecured Data"};
@@ -72,7 +147,8 @@ template <> std::vector<uint8_t> CoerDot2DataUnsecured::get_subobject(size_t ind
 
 template <> std::vector<std::string> CoerDot2DataEncrypted::subobjects_list() const
 {
-    return std::vector<std::string>{"Embedded Cypher text"};
+    return std::vector<std::string>{
+        "Raw Embedded Cypher text", "Decrypted Payload (need to provide key and certificate)"};
 }
 
 template <> std::vector<uint8_t> CoerDot2DataEncrypted::get_subobject(size_t index) const
@@ -87,6 +163,10 @@ template <> std::vector<uint8_t> CoerDot2DataEncrypted::get_subobject(size_t ind
         size_t encrypted_data_len               = encrypted_data_buf->size;
 
         return std::vector<uint8_t>(encrypted_data, encrypted_data + encrypted_data_len);
+    }
+    else if (index == 1)
+    {
+        return decrypt_payload(actual_object).to_vector();
     }
 
     return std::vector<uint8_t>();

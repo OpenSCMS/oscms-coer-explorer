@@ -184,12 +184,13 @@ target_link_libraries(
   ${PROJECT_NAME} PUBLIC "$<LINK_LIBRARY:WHOLE_ARCHIVE,oscms_bridge_static>")
 target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENSSL_LIBRARIES})
 
-# NOTE: Pathological knowlegde of the internals of the CODECS library
+# NOTE: Pathological knowledge of the internals of the CODECS library
 # implementation
 target_include_directories(
   ${PROJECT_NAME}
   PRIVATE "$<TARGET_PROPERTY:oscms_codecs_api,INCLUDE_DIRECTORIES>"
-          ${PROJECT_SOURCE_DIR}/oscms-codecs-bridge/codecs/asn1c/src)
+          ${PROJECT_SOURCE_DIR}/oscms-codecs-bridge/codecs/asn1c/src
+          ${PROJECT_SOURCE_DIR}/oscms-codecs-bridge/src)
 
 target_compile_options(
   ${PROJECT_NAME}
