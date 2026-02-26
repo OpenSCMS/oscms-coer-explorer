@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0
 <!-- omit from toc -->
 # oscms-coer-explorer
 
-This is a "cheap and cheerful" utility for exploring captured COER packets which can be useful when debugging or developing new concrete implementations of the CODECs abstract API. Indeed, it is an outgrowth of several quick and dirty programs used during the development of the ASN1C imlpementation which comes with the standard OpenSCMS stack.
+This is a "cheap and cheerful" utility for exploring captured COER packets which can be useful when debugging or developing new concrete implementations of the CODECs abstract API. Indeed, it is an outgrowth of several quick and dirty programs used during the development of the ASN1C implementation which comes with the standard OpenSCMS stack.
 
 It is tightly bound to the ASN1C codecs, with deep internal knowledge of that implementation. As such, it can not easily be ported to a different version of the bridge. To achieve this, it links to the static version of the oscms-codecs-bridge library, which makes all the otherwise hidden symbols from all levels of the stack available to the program.
 
@@ -33,6 +33,10 @@ A typical usage is to capture an exchange in Wireshark, extract the encoded SPDU
   - [Using Docker](#using-docker)
   - [Getting the Code](#getting-the-code)
   - [Building the code](#building-the-code)
+  - [Installing](#installing)
+- [Usage](#usage)
+  - [Non-interactive Mode](#non-interactive-mode)
+  - [Interactive Mode](#interactive-mode)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -104,7 +108,7 @@ Due to the use of relative submodule paths, if you are going to fork one reposit
 
 The list of repositories, and their relative submodule dependencies is as follows
 
-- [oscms-coer-exporer](<https://github.com/OpenSCMS/oscms-coer-explorer>)
+- [oscms-coer-explorer](<https://github.com/OpenSCMS/oscms-coer-explorer>)
   - [oscms-codecs-bridge](<https://github.com/OpenSCMS/oscms-codecs-bridge>)
     - [oscms-asn1c-codecs](<https://github.com/OpenSCMS/oscms-asn1c-codecs>)
       - [oscms-codecs-api](<https://github.com/OpenSCMS/oscms-codecs-api>)
@@ -134,6 +138,142 @@ The CMake script supports a common set of options and command line definitions.
 | CMAKE_BUILD_TYPE | Debug | Defines the build type. Acceptable values are Debug or Release. This primarily affects debug symbols and optimization levels. |
 | EXTRA_MEMCHECK_OPTIONS | empty | Allows the specification of additional arguments to `valgrind`|
 | RUN_CPPCHECK | On | Enables or disables running `cppcheck` on all code during the build. |
+
+### Installing
+
+The generated executable is self contained, relying only on run time libraries installed in your path. Therefore you have two options for installing.
+
+For a system wide install, enter the following command from the build directory, which will install the executable to `/usr/local/bin` (which should be in your `PATH`).
+
+```bash
+sudo make install
+```
+
+Alternatively, for a local install, simply copy the executable to a directory which is in your `PATH`, such as `${HOME}/.local/bin`.
+
+## Usage
+
+Help can be obtained by using the `-h` or `--help` command line option.
+
+```bash
+$ ./OscmsCoerExplorer --help
+Usage: OscmsCoerExplorer [-h|--help] [-V|--version] [-llevel|--loglevel=level]
+         [-p|--print-asn1c] [-d|--dump] [-i|--identify] [FILE]...
+
+Development tool to explore COER-encoded files
+
+  -h, --help            Print help and exit
+  -V, --version         Print version and exit
+  -l, --loglevel=level  Minimum level of message to log  (possible
+                          values="emergency", "alert", "critical",
+                          "error", "warning", "notice", "info",
+                          "debug" default=`critical')
+
+ Group: Non-interactive Actions
+
+  Mutually exclusive options which will quickly display information and then
+  exit
+
+  -p, --print-asn1c     Output a raw ASN1C printf of the decoded file
+  -d, --dump            Dump the file as hex
+  -i, --identify        Simply identify the apparent type of object
+```
+
+The tool can operate in an interactive mode, or be used to perform a number of quick actions.
+
+More than one file can be provided on the command line, and the tool will work through each one in order in whatever mode it is operating.
+
+Finally, the `--loglevel` option allows the user to see more detailed logging from the underlying stack. `OscmsCoerExplorer` itself doesn't use logging, but many of the functions it calls do. The output can be very noisy as, for example, the process of identifying the file content type will generate many error logs. However, it is provided as a last resort aid to someone trying to modify the tool.
+
+### Non-interactive Mode
+
+There are three quick actions, described in the help above, which can quickly let you get a feel for a file containing a captured object.
+
+- `-d` - Dump the file as hex and ASCII, in a format similar to running `hexdump -C`
+- `-i` - Try and identify the contents of the provided file(s) and print out the results.
+- `-p` - Use the ASN1C `asn_fprint` function to print a human-readable decoding of the file, assuming it can identify the type.
+
+For example, running the tool on all the data files under the `test-data` directory, with the `--identify` option provides something like the following
+
+```bash
+$ OscmsCoerExplorer -i *.dat
+File CertificateManagementInfoStatusSpdu.dat appears to be a Ieee1609Dot2Data-Signed
+File CertManagementPdu.dat appears to be a CertificateManagementInfoStatus
+File composite-crl-file.dat appears to be a Ieee1609Dot2Data-Unsecured
+File composite-crl-scms-pdu.dat appears to be a CompositeCrl
+File DecryptedEeRaCertRequestSpdu.dat appears to be a Ieee1609Dot2Data-SignedCertRequest
+File DecryptedSuccessorEnrollmentRequest.dat appears to be a Ieee1609Dot2Data-SignedCertRequest
+File EeEcaCertRequestSpdu.dat appears to be a Ieee1609Dot2Data-SignedCertRequest
+File EeRaCertRequest.dat appears to be a Ieee1609Dot2Data-Encrypted
+File EeRaCertRequestSpdu.dat appears to be a Ieee1609Dot2Data-Encrypted
+File EeRaDownloadRequestSpdu.dat appears to be a Ieee1609Dot2Data-Encrypted
+File EeRaSuccessorEnrollmentRequest.dat appears to be a Ieee1609Dot2Data-Encrypted
+File EncryptedEeEcaCertRequestSpdu.dat appears to be a Ieee1609Dot2Data-SignedCertRequest
+File MultiSignedCtlSpdu.dat appears to be a Ieee1609Dot2Data-Unsecured
+File OscmsCertificateChainFile.dat appears to be a CertificateChain
+File OscmsCertificateChainFileSpdu.dat appears to be a Ieee1609Dot2Data-Unsecured
+File RaCertificate.dat appears to be a Certificate
+File SecuredCrl.dat appears to be a Ieee1609Dot2Data-Signed
+```
+
+And here is a sample output for the `-p` option on a small file
+
+```bash
+$ OscmsCoerExplorer -p CertManagementPdu.dat
+File CertManagementPdu.dat
+
+CertificateManagementInfoStatus ::= {
+    crl: SequenceOfCrlInfoStatus ::= {
+        CrlInfoStatus ::= {
+            cracaId: 15 E2 98 FE 7B 1D 91 99
+            series: 1
+            issueDate: 1757440535
+        }
+    }
+    ctl: SequenceOfCtlInfoStatus ::= {
+        CtlInfoStatus ::= {
+            ctlSeriesId: FF FF FF FF FF FF FF 00
+            sequenceNumber: 0
+            lastUpdate: 1757442522
+        }
+    }
+    caCcf: 1757442522
+    ma: SequenceOfMaInfoStatus ::= {
+    }
+    ra: 1757440534
+}
+```
+
+### Interactive Mode
+
+This mode is most useful when you are trying to understand the contents of a captured SPDU or other object.
+
+When provided with a file, the explorer will first attempt to make a guess at the contents. The result may at first surprise you, but bear in mind many of the specific SPDU's defined in the standard are simply parameterized versions of more generic structures. For example, a `CertificateChainSpdu` is simply an `Ieee1609Dot2Data-Unsecured` with a specific payload (an encoded `ScmsPdu`).
+
+At this point, you will be presented with a prompt for a command. The prompt will grow longer as you descend into the object.
+
+Entering `?` at this prompt will provide a list of all possible commands.
+
+```bash
+Available commands:
+?:      Display this help
+q:      Stop inspecting this object or file
+Q:      Stop inspecting this object or file
+p:      Print current object to stdout
+P:      Print current object to file
+l:      List available sub-objects
+d:      Try and decode sub-object
+w:      Save sub-object to file as binary
+```
+
+- `q` or `Q` will stop inspection at the current level and return you to the parent object. If you are at the top, it will either exit the program or proceed with the next file.
+- `p` will provide a formatted ASN1C display of the current object, similar to the `-p` command line option.
+- `P` does the same as `p` but prints the object to the file you specify.
+- `l` will list any objects embedded in the current object which the explorer knowns how to decode. If there are none, you will be advised of it.
+- `d` will descend into the sub-object you select, decoding it and presenting you with a new prompt. If only one sub-object is available, it will be automatically selected. If the explorer can't decode it, you will remain at the current level.
+- `w` allows to to extract the sub-object in binary, COER-encoded, form and save it to a file.
+
+If you are 10 levels deep and want to quit, either keep entering `q` until you exit ... or just hit <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 ## Contributing
 

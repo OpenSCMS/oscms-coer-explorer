@@ -174,7 +174,7 @@ else()
 endif()
 
 # Build the common CODECS library
-add_subdirectory(oscms-codecs-bridge)
+add_subdirectory(oscms-codecs-bridge EXCLUDE_FROM_ALL)
 
 # add source files
 file(GLOB sources "src/*.cpp" CMAKE_CONFIGURE_DEPENDS)
