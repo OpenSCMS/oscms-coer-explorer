@@ -165,8 +165,7 @@ else()
     OUTPUT parse_options.c parse_options.h
     COMMAND
       ${GENGETOPT} < ${PROJECT_SOURCE_DIR}/src/explorer.ggo
-      --set-version="${PROJECT_VERSION}"
-      --output-dir=${CMAKE_CURRENT_BINARY_DIR} && cp
+      --set-version="${PROJECT_VERSION}" && cp
       ${CMAKE_CURRENT_BINARY_DIR}/parse_options.[ch]
       ${CMAKE_CURRENT_SOURCE_DIR}/src
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/explorer.ggo)
