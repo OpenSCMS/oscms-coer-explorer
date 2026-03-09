@@ -117,6 +117,8 @@ The list of repositories, and their relative submodule dependencies is as follow
         - [etsi_ts103097-asn](<https://github.com/OpenSCMS/etsi_ts103097-asn>)
         - [ieee1609dot2dot1-asn](<https://github.com/OpenSCMS/ieee1609dot2dot1-asn>)
 
+The project also makes use of the [Cmake Helpers project](https://github.com/OpenSCMS/oscms-cmake-helpers.git)
+
 ### Building the code
 
 All C code is built using `CMake` and the `CMake` scripts will enforce out-of-source builds.
@@ -139,6 +141,9 @@ The CMake script supports a common set of options and command line definitions.
 | CMAKE_BUILD_TYPE | Debug | Defines the build type. Acceptable values are Debug or Release. This primarily affects debug symbols and optimization levels. |
 | EXTRA_MEMCHECK_OPTIONS | empty | Allows the specification of additional arguments to `valgrind`|
 | RUN_CPPCHECK | On | Enables or disables running `cppcheck` on all code during the build. |
+| SKIP_INSTALL | Off | If set to On, suppresses generation of any `install` targets |
+
+Note that this project does NOT respect the `SKIP_INSTALL` option itself, as it is a standalone CLI tool and you will probably want to install it at some time. It does, however, override anything specified on the command line when building the lower level projects. This avoids all the libraries and include files etc being included in the generated `make install` target.
 
 ### Installing
 
